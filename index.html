@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوبر ماركت - إدارة الآجل</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سوبر ماركت" />
+  <link id="dynamicManifestLink" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    @keyframes gradientFlow {
+      0%,100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes floatSlow {
+      0%,100% { transform: translateY(0) rotate(-6deg); opacity: .28; }
+      50% { transform: translateY(-12px) rotate(8deg); opacity: .55; }
+    }
+    @keyframes coinDrift {
+      0%,100% { transform: translate(0, 0) scale(1); opacity: .22; }
+      50% { transform: translate(-10px, -16px) scale(1.18); opacity: .5; }
+    }
+    @keyframes orbFloat {
+      0%,100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.08); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes glowPulse {
+      0%,100% { box-shadow: 0 12px 28px rgba(14,165,233,.22); }
+      50% { box-shadow: 0 16px 36px rgba(30,64,175,.38); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(120%) skewX(-20deg); }
+      100% { transform: translateX(-140%) skewX(-20deg); }
+    }
+    .animated-gradient { background-size: 200% 200%; animation: gradientFlow 10s ease infinite; }
+    .money-bill { animation: floatSlow 4.2s ease-in-out infinite; }
+    .coin-drift { animation: coinDrift 5s ease-in-out infinite; }
+    .gate-orb { animation: orbFloat 7s ease-in-out infinite; }
+    .pop-in { animation: popIn .28s ease-out both; }
+    .tab-enter { animation: tabEnter .24s ease-out both; }
+    .sheet-up { animation: sheetUp .28s ease-out both; }
+    .glow-card { animation: glowPulse 4s ease-in-out infinite; }
+    .shimmer-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent);
+      animation: shimmerSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .row-deleting { opacity: .4; transform: scale(.96); transition: all .25s ease; pointer-events: none; }
+    .toggle-pill { width: 38px; height: 22px; border-radius: 9999px; position: relative; transition: background .2s; flex-shrink: 0; }
+    .toggle-pill::after { content: ""; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 9999px; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    input:checked + .toggle-pill::after { transform: translateX(-16px); }
+    .date-pill-active {
+      border-color: #0ea5e9 !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+
+  <div id="toastBanner" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[1200] bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-5 py-2.5 rounded-2xl shadow-2xl text-xs font-black pop-in"></div>
+
+  <div id="offlineBanner" class="hidden fixed top-0 inset-x-0 z-[1100] bg-rose-600 text-white text-center py-1.5 px-3 text-[11px] font-black shadow-lg">
+    📡 أنت غير متصل بالإنترنت — تأكد من الشبكة لحفظ أو تحديث العمليات
+  </div>
+
+  <!-- شريط إشعار تحديث التطبيق عن بُعد -->
+  <div id="appUpdateBanner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[1250] bg-gradient-to-l from-indigo-950 via-blue-900 to-sky-800 text-white border border-sky-400/50 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 max-w-[92vw] pop-in">
+    <span id="appUpdateText" class="text-[11px] font-black leading-snug">🚀 يتوفر تحديث جديد للتطبيق</span>
+    <button type="button" onclick="applyAppUpdateNow()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 transition active:scale-95">تحديث الآن</button>
+  </div>
+
+  <!-- شريط العودة للوحة الفري لنس -->
+  <div id="flInspectBanner" class="hidden fixed bottom-24 right-4 z-[1050]">
+    <button type="button" onclick="returnToFreelancer()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-slate-950/20 px-4 py-2.5 rounded-2xl text-xs font-black shadow-2xl active:scale-95 transition flex items-center gap-2">
+      <span>↩️</span>
+      <span>العودة للوحة الفري لنس</span>
+    </button>
+  </div>
+
+  <!-- نافذة بلوغ الحد الأقصى للعمال -->
+  <div id="workerLimitModal" onclick="if(event.target===this)closeWorkerLimitModal()" class="hidden fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md text-white">
+    <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-sm w-full text-center space-y-3.5 pop-in shadow-2xl">
+      <div class="text-5xl">👥</div>
+      <h2 class="text-lg font-black text-amber-300">وصلت للحد الأقصى للعمال</h2>
+      <p id="workerLimitText" class="text-xs text-slate-300 font-semibold leading-relaxed">
+        لقد استهلكت الحد المسموح لعدد العمال في باقتك الحالية. لإضافة عدد أكبر من العمال، يرجى الاشتراك وتفعيل ترقية باقة العمال.
+      </p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <a href="https://wa.me/YOUR_WHATSAPP_NUMBER?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%88%D8%B5%D9%84%D8%AA%20%D9%84%D9%84%D8%AD%D8%AF%20%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89%20%D9%84%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%20%D9%88%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%84%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9%20%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-2xl text-xs font-black transition">💬 واتساب</a>
+        <a href="tel:YOUR_PHONE_NUMBER" class="bg-sky-600 hover:bg-sky-500 text-white py-2.5 rounded-2xl text-xs font-black transition">📞 YOUR_PHONE_NUMBER</a>
+      </div>
+      <button onclick="closeWorkerLimitModal()" class="w-full bg-slate-800 hover:bg-slate-700 py-2.5 rounded-2xl text-xs font-black transition">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- شاشة قفل إيقاف العامل -->
+  <div id="suspendedLockScreen" class="hidden fixed inset-0 z-[998] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md text-white">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-3xl p-7 max-w-sm w-full text-center space-y-3 pop-in shadow-2xl">
+      <div class="text-5xl">⏸️</div>
+      <h2 class="text-xl font-black text-amber-300">الحساب موقوف مؤقتاً</h2>
+      <p class="text-xs text-slate-300 font-semibold">تم إيقاف حسابك من قِبل المدير. تواصل معه لإعادة تشغيله.</p>
+      <div class="flex gap-2">
+        <button onclick="lockApp()" class="flex-1 bg-blue-700 hover:bg-blue-600 py-3 rounded-2xl text-sm font-black">تحديث الحالة</button>
+        <button onclick="logoutSession()" class="px-4 bg-rose-600 hover:bg-rose-500 py-3 rounded-2xl text-sm font-black">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة قفل المحل / الاشتراك -->
+  <div id="subscriptionLockScreen" class="hidden fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md text-white">
+    <div class="bg-slate-900 border border-rose-500/40 rounded-3xl p-7 max-w-sm w-full text-center space-y-3 pop-in shadow-2xl">
+      <div id="subLockIcon" class="text-5xl">🔒</div>
+      <h2 id="subLockTitle" class="text-xl font-black text-rose-300">تم إنهاء الاشتراك</h2>
+      <p id="subLockReason" class="text-xs text-slate-300 font-semibold leading-relaxed">تم إنهاء الاشتراك الخاص بك وانتهت مدة الباقة. للتجديد وإعادة تشغيل الحساب يرجى التواصل عبر واتساب أو الهاتف: YOUR_PHONE_NUMBER.</p>
+      <p id="subLockShopMeta" class="text-[11px] text-amber-300 font-bold"></p>
+      <div id="subLockStaffActions" class="grid grid-cols-2 gap-2 pt-1">
+        <a id="subLockWhatsappBtn" href="https://wa.me/YOUR_WHATSAPP_NUMBER?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%A3%D9%88%20%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF%20%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A7%D9%84%D9%85%D8%AD%D9%84" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3 rounded-2xl text-xs font-black transition">💬 واتساب الاشتراك</a>
+        <a href="tel:YOUR_PHONE_NUMBER" class="bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-2xl text-xs font-black transition">📞 اتصال YOUR_PHONE_NUMBER</a>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="lockApp()" class="flex-1 bg-blue-700 hover:bg-blue-600 py-2.5 rounded-2xl text-xs font-black">تحديث الحالة</button>
+        <button id="subLockLogoutBtn" onclick="logoutSession()" class="px-4 bg-rose-600 hover:bg-rose-500 py-2.5 rounded-2xl text-xs font-black">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة الدخول والإنشاء -->
+  <div id="gateScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-blue-950 to-sky-700 animated-gradient relative overflow-hidden">
+    <div class="gate-orb absolute -top-20 -right-16 w-72 h-72 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"></div>
+    <div class="gate-orb absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-indigo-500/25 blur-3xl pointer-events-none" style="animation-delay: -3.5s;"></div>
+
+    <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl w-full max-w-md rounded-[2.2rem] p-7 shadow-2xl pop-in relative z-10 border border-white/60 dark:border-slate-700/80">
+      <div class="text-center mb-6">
+        <span id="gateRoleBadge" class="hidden inline-block mb-2 px-3 py-1 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 dark:bg-blue-900/60 dark:text-amber-200"></span>
+        <div class="w-28 h-24 mx-auto rounded-3xl bg-gradient-to-br from-blue-950 via-blue-700 to-sky-400 text-white flex flex-col items-center justify-center shadow-xl mb-3 glow-card px-2">
+          <span id="gateBrandLabel" class="text-[10px] font-black tracking-tight text-amber-200 truncate max-w-full">سوبر ماركت</span>
+          <svg class="w-11 h-9 mt-0.5" viewBox="0 0 64 56" fill="none">
+            <path d="M8 10H15L21 34H49L55 16H19" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="25" cy="43" r="4.5" fill="#bae6fd"/>
+            <circle cx="45" cy="43" r="4.5" fill="#bae6fd"/>
+          </svg>
+        </div>
+        <h1 id="gateTitle" class="text-2xl font-black text-blue-950 dark:text-white">سوبر ماركت</h1>
+        <p id="gateStatus" class="text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1">جاري التحقق...</p>
+      </div>
+
+      <div id="secureAuthBox" class="hidden space-y-3 pop-in">
+        <div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-2xl p-3 text-xs font-bold text-blue-900 dark:text-blue-200">
+          <span id="secureRoleLabel"></span> — التحقق بالبصمة مطلوب عند بدء جلسة جديدة أو بعد تسجيل الخروج.
+        </div>
+        <button onclick="loginWithBiometric(false)" class="w-full bg-gradient-to-l from-blue-900 to-blue-600 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition">🔐 تحقق بحماية التليفون الآن</button>
+        <button id="switchOwnerGoogleBtn" onclick="showAdminAuthBox()" class="hidden w-full bg-slate-100 dark:bg-slate-800 text-blue-900 dark:text-sky-300 border border-blue-200 dark:border-slate-700 font-black py-2.5 rounded-2xl text-xs">الدخول بحساب آخر أو على تليفون جديد</button>
+        <button id="gateLogoutBtn" onclick="logoutSession()" class="w-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-black py-2.5 rounded-2xl text-xs">🚪 تسجيل خروج / تبديل الحساب</button>
+      </div>
+
+      <div id="adminFirstTimeBox" class="hidden space-y-3 pop-in">
+        <div class="space-y-3">
+          <button onclick="loginOwnerProvider('google')" class="w-full bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-600 font-black py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all text-sm flex items-center justify-center gap-3">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>المتابعة باستخدام Google</span>
+          </button>
+        </div>
+
+        <div id="ownerOnboardingBox" class="hidden border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5 pop-in">
+          <p class="text-xs font-black text-blue-900 dark:text-sky-300 text-center">إكمال إنشاء حساب المدير</p>
+          <input id="shopNameInput" type="text" placeholder="اسم المحل / السوبر ماركت" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-blue-600" />
+          <input id="ownerNameInput" type="text" placeholder="اسم المدير / صاحب المحل" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-blue-600" />
+          <input id="ownerPhoneInput" type="tel" placeholder="رقم تليفون المدير" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-blue-600" />
+          <button onclick="completeOwnerRegistration()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-2xl text-sm shadow-lg active:scale-95 transition">إنشاء الحساب وتفعيل الاشتراك</button>
+        </div>
+      </div>
+
+      <button id="installBtnGate" onclick="triggerInstall()" class="hidden mt-4 w-full bg-sky-50 dark:bg-slate-800 text-blue-900 dark:text-sky-300 border border-blue-200 dark:border-slate-700 font-black py-2.5 rounded-2xl text-xs">📲 تثبيت التطبيق على الموبايل</button>
+      <p id="gateError" class="hidden text-center text-red-600 text-xs font-bold mt-4 bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="appScreen" class="hidden pb-28">
+    <header class="bg-gradient-to-l from-blue-950 via-blue-800 to-sky-600 animated-gradient text-white p-4 rounded-b-[2rem] shadow-xl sticky top-0 z-30">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex flex-col items-center shrink-0">
+            <span id="headerRoleBadge" class="hidden text-[9px] font-black bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full mb-1 leading-none"></span>
+            <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex flex-col items-center justify-center px-1">
+              <span id="headerBrandLabel" class="text-[8px] font-black text-amber-200 leading-none truncate max-w-full mb-0.5">سوبر ماركت</span>
+              <svg class="w-7 h-6" viewBox="0 0 64 56" fill="none">
+                <path d="M8 10H15L21 34H49L55 16H19" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="25" cy="43" r="4.5" fill="#bae6fd"/>
+                <circle cx="45" cy="43" r="4.5" fill="#bae6fd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerShopTitle" class="font-black text-base leading-tight truncate">سوبر ماركت</h1>
+            <p id="sessionBadge" class="text-[11px] text-blue-100 font-bold truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="liveClockBox" class="hidden bg-black/25 border border-white/15 px-2.5 py-1.5 rounded-xl text-[11px] font-black tabular-nums text-amber-200"></div>
+          <div class="flex flex-col items-end gap-1">
+            <div class="flex items-center gap-1">
+              <button id="themeBtn" onclick="toggleTheme()" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-xl text-xs font-black">🌙</button>
+              <span id="subDaysBadge" class="hidden bg-white/15 border border-white/15 px-2.5 py-1 rounded-xl text-[10px] font-black text-emerald-200"></span>
+            </div>
+            <div id="staffActionsRow" class="flex items-center gap-1">
+              <button id="installBtnHeader" onclick="triggerInstall()" class="hidden bg-emerald-400 text-blue-950 px-2.5 py-1 rounded-xl text-[11px] font-black">تثبيت</button>
+              <button onclick="lockApp()" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-xl text-[11px] font-bold">قفل</button>
+              <button id="logoutHeaderBtn" onclick="logoutSession()" class="bg-rose-500/85 hover:bg-rose-500 px-2.5 py-1 rounded-xl text-[11px] font-black">خروج</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto p-4 space-y-4">
+      <div id="autoInstallBanner" class="hidden bg-emerald-500 text-slate-950 rounded-2xl p-3.5 shadow-lg flex items-center justify-between gap-2 pop-in">
+        <div id="autoInstallText" class="text-xs font-black">📲 ثبّت التطبيق على جهازك لفتح أسرع</div>
+        <button onclick="triggerInstall()" class="bg-slate-950 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-black shrink-0">تثبيت الآن</button>
+      </div>
+
+      <section id="tabHome" class="space-y-4 tab-enter">
+        <div class="bg-gradient-to-br from-blue-950 via-blue-800 to-sky-500 animated-gradient text-white rounded-3xl p-6 glow-card shimmer-card relative overflow-hidden">
+          <div class="money-bill absolute left-5 top-4 text-3xl select-none pointer-events-none">💵</div>
+          <div class="money-bill absolute left-16 bottom-2 text-2xl select-none pointer-events-none" style="animation-delay:.9s">💸</div>
+          <div class="money-bill absolute left-28 top-6 text-xl select-none pointer-events-none" style="animation-delay:1.7s">🪙</div>
+          <div class="money-bill absolute left-40 bottom-3 text-2xl select-none pointer-events-none" style="animation-delay:2.3s">💰</div>
+          <div class="coin-drift absolute left-8 bottom-3 text-xl select-none pointer-events-none">🪙</div>
+          <div class="coin-drift absolute right-10 -bottom-2 text-3xl select-none pointer-events-none opacity-20" style="animation-delay:1.5s">💵</div>
+
+          <div class="relative z-10">
+            <p id="balanceTitle" class="text-xs font-bold text-blue-100">إجمالي الآجل المتبقي</p>
+            <p class="text-4xl font-black mt-1 tracking-tight"><span id="totalSum">0</span> <span class="text-lg">ج.م</span></p>
+            <div id="customerSummaryRow" class="hidden mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-bold text-blue-100">
+              <span>إجمالي المشتريات: <strong id="custCreditsSum">0</strong> ج.م</span>
+              <span>إجمالي السداد: <strong id="custPaymentsSum">0</strong> ج.م</span>
+            </div>
+          </div>
+        </div>
+        <div id="todaySummaryCard" class="hidden grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 rounded-2xl p-3 shadow-sm transition-all">
+            <p id="todayCreditLabel" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">آجل النهاردة</p>
+            <p id="todayCreditSum" class="text-base font-black text-blue-800 dark:text-sky-300 mt-0.5">0 ج.م</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-emerald-100 dark:border-slate-800 rounded-2xl p-3 shadow-sm transition-all">
+            <p id="todayPaymentLabel" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">تحصيل النهاردة</p>
+            <p id="todayPaymentSum" class="text-base font-black text-emerald-600 mt-0.5">0 ج.م</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-amber-100 dark:border-slate-800 rounded-2xl p-3 shadow-sm transition-all">
+            <p id="todayCountLabel" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">عمليات اليوم</p>
+            <p id="todayCountSum" class="text-base font-black text-amber-600 dark:text-amber-300 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- زرار فلترة الأيام الشيك (يفتح نافذة) -->
+        <div id="dateFilterBar" class="hidden flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 rounded-2xl p-2.5 shadow-sm">
+          <button type="button" onclick="openDateFilterModal()" class="flex-1 min-w-0 flex items-center justify-between gap-2 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700/80 border border-blue-100 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-black text-blue-950 dark:text-white transition active:scale-[0.98]">
+            <span id="dateFilterBtnLabel" class="truncate">📅 فلترة حسب اليوم أو الشهر (الكل)</span>
+            <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+          </button>
+          <button type="button" id="clearDateFilterBtn" onclick="setQuickDayFilter('')" class="hidden bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-xl px-3 py-2.5 text-xs font-black shrink-0 transition active:scale-95">✕ الكل</button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow border border-blue-100 dark:border-slate-800">
+          <h2 id="txListHeading" class="font-black text-blue-950 dark:text-white mb-3">📋 سجل العمليات (الأحدث أولاً)</h2>
+          <input id="txSearchInput" oninput="renderTransactions()" placeholder="ابحث باسم العميل أو الصنف أو المضيف..." class="w-full mb-3 bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 font-bold text-sm outline-none focus:border-blue-600" />
+          <div id="txList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <section id="tabCustomers" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-5 shadow border border-blue-100 dark:border-slate-800 space-y-3 tab-enter">
+        <div class="flex items-center justify-between">
+          <h2 class="font-black text-blue-950 dark:text-white text-lg">👥 العملاء</h2>
+          <div id="dirFilterWrap" class="hidden flex gap-1 bg-blue-50 dark:bg-slate-800 p-1 rounded-xl text-xs font-black">
+            <button id="dirFilterCust" onclick="setDirFilter('customer')" class="px-3 py-1 rounded-lg bg-blue-700 text-white">العملاء</button>
+            <button id="dirFilterWork" onclick="setDirFilter('worker')" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300">العمال</button>
+          </div>
+        </div>
+        <input id="customerDirectorySearch" oninput="renderCustomersList()" placeholder="ابحث بالاسم أو رقم التليفون..." class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold text-sm outline-none" />
+        <div id="customersList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tabInvite" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-5 shadow border border-blue-100 dark:border-slate-800 space-y-4 tab-enter">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="inviteSectionTitle" class="font-black text-blue-950 dark:text-white text-lg">🔗 الدعوات والحسابات</h2>
+          <div class="flex gap-1 bg-blue-50 dark:bg-slate-800 p-1 rounded-xl text-xs font-black">
+            <button type="button" id="invModeResend" onclick="switchInviteMode('resend')" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white">إعادة إرسال</button>
+            <button type="button" id="invModeNew" onclick="switchInviteMode('new')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300">حساب جديد</button>
+          </div>
+        </div>
+
+        <div id="inviteRoleCards" class="grid grid-cols-2 gap-3">
+          <button type="button" id="roleCardCustomer" onclick="selectRoleCard('customer')" class="p-3.5 rounded-2xl border-2 border-blue-700 bg-blue-50 dark:bg-blue-950 text-blue-950 dark:text-blue-200 font-black text-sm text-center">🛍️ دعوة عميل <span class="block text-[11px] font-semibold opacity-80 mt-0.5">قسم العملاء فقط</span></button>
+          <button type="button" id="roleCardWorker" onclick="selectRoleCard('worker')" class="p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-black text-sm text-center">🛠️ دعوة عامل <span class="block text-[11px] font-semibold opacity-80 mt-0.5">قسم العمال فقط</span></button>
+        </div>
+
+        <div id="inviteResendBox" class="space-y-3">
+          <input id="resendSearchInput" oninput="renderResendCandidates()" placeholder="ابحث في القسم المحدد لإرسال رابط جديد..." class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold text-sm outline-none" />
+          <div id="resendCandidatesList" class="max-h-48 overflow-y-auto space-y-2"></div>
+        </div>
+
+        <div id="inviteNewBox" class="hidden space-y-3">
+          <input id="invName" placeholder="الاسم (مثال: محمد أو نور)" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold text-sm outline-none" />
+          <input id="invPhone" type="tel" placeholder="رقم التليفون (مثال: 010xxxxxxxx)" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold text-sm outline-none" />
+          <div id="workerPermsWrap" class="hidden space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <label class="flex items-center gap-2 bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-3 text-xs font-bold">
+                <input id="invCanPay" type="checkbox" class="w-4 h-4 accent-blue-700" /> صلاحية الدفع
+              </label>
+              <label class="flex items-center gap-2 bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-3 text-xs font-bold">
+                <input id="invCanDelete" type="checkbox" checked class="w-4 h-4 accent-blue-700" /> صلاحية الحذف
+              </label>
+              <label class="flex items-center gap-2 bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-3 text-xs font-bold">
+                <input id="invCanTrash" type="checkbox" class="w-4 h-4 accent-blue-700" /> سلة المحذوفات
+              </label>
+            </div>
+            <label class="flex items-center justify-between bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-xs font-bold cursor-pointer">
+              <span id="invAvatarLabel">صورة بروفايل العامل</span>
+              <input id="invAvatarFile" type="file" accept="image/*" class="text-[11px] w-40" />
+            </label>
+          </div>
+          <button id="createInviteBtn" onclick="createOneTimeInvite()" class="w-full bg-gradient-to-l from-blue-900 to-blue-600 text-white font-black py-3.5 rounded-2xl shadow-lg active:scale-95 transition">فتح الحساب وتوليد رابط الدعوة</button>
+        </div>
+
+        <div id="inviteOutBox" class="hidden rounded-3xl p-4 bg-gradient-to-br from-blue-950 via-blue-800 to-sky-600 text-white shadow-xl space-y-3 pop-in">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="bg-white/15 px-3 py-1 rounded-full">✨ رابط لمرة واحدة فقط</span>
+            <span id="inviteTargetLabel" class="text-amber-200"></span>
+          </div>
+          <div class="bg-black/25 border border-white/15 rounded-2xl px-3.5 py-2.5 text-[11px] font-bold break-all select-all" id="inviteUrlOut"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copyInviteBtn" onclick="copyInvite()" class="bg-emerald-400 text-blue-950 font-black py-2.5 rounded-xl text-xs">📋 نسخ الرابط</button>
+            <button onclick="shareInvite()" class="bg-white/20 text-white font-black py-2.5 rounded-xl text-xs">📤 مشاركة</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tabTrash" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-5 shadow border border-blue-100 dark:border-slate-800 space-y-3 tab-enter">
+        <h2 class="font-black text-blue-950 dark:text-white text-lg">🗑️ سلة المحذوفات</h2>
+        <div id="trashList" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-blue-100 dark:border-slate-800 shadow-2xl z-40">
+      <div class="max-w-3xl mx-auto flex justify-around text-center py-2 px-1">
+        <button id="navHome" onclick="switchTab('tabHome')" class="flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-blue-800 dark:text-sky-300 bg-blue-50 dark:bg-slate-800 font-black text-[11px] transition-all"><span class="text-lg">🏠</span>الرئيسية</button>
+        <button id="navCustomers" onclick="switchTab('tabCustomers')" class="hidden flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-500 font-bold text-[11px] transition-all"><span class="text-lg">👥</span>العملاء</button>
+        <button id="navInvite" onclick="switchTab('tabInvite')" class="hidden flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-500 font-bold text-[11px] transition-all"><span class="text-lg">🔗</span>الدعوات</button>
+        <button id="navTrash" onclick="switchTab('tabTrash')" class="hidden flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-500 font-bold text-[11px] transition-all"><span class="text-lg">🗑️</span>السلة</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- نافذة تفاصيل العملية -->
+  <div id="txModal" onclick="if(event.target===this)closeTxModal()" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl sheet-up space-y-4 border border-blue-100 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg text-blue-950 dark:text-white">🧾 تفاصيل العملية</h3>
+        <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-black text-sm">✕</button>
+      </div>
+      <div id="txModalBody" class="space-y-2.5 text-sm"></div>
+      <div id="txDeleteConfirmBox" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 space-y-2.5">
+        <p id="txDeleteConfirmText" class="text-xs font-black text-rose-700 dark:text-rose-200">نقل هذه العملية إلى سلة المحذوفات؟</p>
+        <div class="flex gap-2">
+          <button id="confirmDeleteTxBtn" onclick="confirmDeleteTx()" class="flex-1 bg-rose-600 text-white font-black py-2 rounded-xl text-xs">تأكيد الحذف</button>
+          <button onclick="toggleDeleteConfirm(false)" class="px-4 bg-slate-200 dark:bg-slate-700 font-bold py-2 rounded-xl text-xs">إلغاء</button>
+        </div>
+      </div>
+      <div id="txModalActions" class="flex gap-2 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل العملية -->
+  <div id="editTxModal" onclick="if(event.target===this)closeEditTxModal()" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl sheet-up space-y-3 border border-blue-100 dark:border-slate-800">
+      <h3 class="font-black text-base text-blue-950 dark:text-white">✏️ تعديل العملية</h3>
+      <input id="editTxItems" placeholder="الأصناف / البيان" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+      <input id="editTxAmount" type="number" placeholder="المبلغ (استخدم سالب للسداد)" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveEditedTx()" class="flex-1 bg-blue-700 text-white font-black py-2.5 rounded-xl text-xs">حفظ التعديل</button>
+        <button onclick="closeEditTxModal()" class="px-4 bg-slate-200 dark:bg-slate-700 font-bold py-2.5 rounded-xl text-xs">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات العميل أو العامل -->
+  <div id="editCustomerModal" onclick="if(event.target===this)closeEditCustomerModal()" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl sheet-up space-y-3 border border-blue-100 dark:border-slate-800">
+      <h3 id="editCustModalTitle" class="font-black text-base text-blue-950 dark:text-white">✏️ تعديل البيانات</h3>
+      <input id="editCustName" placeholder="الاسم" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+      <input id="editCustPhone" type="tel" placeholder="رقم التليفون" class="w-full bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+      <div class="flex gap-2 pt-1">
+        <button id="saveEditCustBtn" onclick="saveEditedCustomer()" class="flex-1 bg-blue-700 text-white font-black py-2.5 rounded-xl text-xs">حفظ البيانات</button>
+        <button onclick="closeEditCustomerModal()" class="px-4 bg-slate-200 dark:bg-slate-700 font-bold py-2.5 rounded-xl text-xs">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة حساب العميل -->
+  <div id="customerModal" onclick="if(event.target===this)closeCustomerModal()" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-[2rem] sm:rounded-[2rem] p-6 shadow-2xl sheet-up space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="custModalAvatar"></div>
+          <div class="min-w-0">
+            <h3 id="custModalTitle" class="font-black text-lg text-blue-950 dark:text-white truncate"></h3>
+            <p id="custModalPhone" class="text-xs text-slate-500 font-bold truncate"></p>
+          </div>
+        </div>
+        <button onclick="closeCustomerModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-black text-sm">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800"><p class="text-[11px] text-slate-500 font-bold">إجمالي الآجل</p><p id="cmCredits" class="font-black text-blue-900 dark:text-sky-300 text-base"></p></div>
+        <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40"><p class="text-[11px] text-slate-500 font-bold">إجمالي السداد</p><p id="cmPayments" class="font-black text-emerald-600 text-base"></p></div>
+        <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40"><p class="text-[11px] text-slate-500 font-bold">المتبقي</p><p id="cmRemaining" class="font-black text-amber-700 dark:text-amber-300 text-base"></p></div>
+      </div>
+
+      <div id="cmAddBox" class="p-4 rounded-3xl bg-blue-50/80 dark:bg-slate-800/80 border-2 border-blue-200 dark:border-slate-700 space-y-3 transition-colors duration-200">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-blue-100 dark:border-slate-700">
+          <button type="button" id="cmTypeCredit" onclick="setCmTxType('credit')" class="py-2.5 rounded-xl bg-blue-700 text-white font-black text-xs shadow-sm transition">🛒 إضافة آجل (+)</button>
+          <button type="button" id="cmTypePayment" onclick="setCmTxType('payment')" class="py-2.5 rounded-xl text-emerald-700 dark:text-emerald-300 font-black text-xs transition">💵 تسديد دفعة (-)</button>
+        </div>
+        <div id="cmHelperHint" class="text-[11px] font-bold text-blue-900 dark:text-sky-200 bg-white/70 dark:bg-slate-900/60 px-3 py-2 rounded-xl">
+          اكتب الأصناف والمبلغ لإضافة مشتريات جديدة على حساب العميل.
+        </div>
+        <input id="cmItemsInput" placeholder="الأصناف (مثال: 10 عيش، لبن، جبنة)" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-bold text-sm outline-none focus:border-blue-600" />
+        <input id="cmAmountInput" type="number" inputmode="decimal" placeholder="المبلغ (ج.م)" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-2xl px-4 py-3 font-black text-sm outline-none focus:border-blue-600" />
+        <button id="cmSaveBtn" onclick="addTxFromCustomerModal()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3.5 rounded-2xl text-sm shadow-md active:scale-95 transition">حفظ الآجل</button>
+      </div>
+
+      <div id="custModalTxList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- نافذة فلترة الأيام والشهور -->
+  <div id="dateFilterModal" onclick="if(event.target===this)closeDateFilterModal()" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-5 shadow-2xl sheet-up space-y-3 max-h-[82vh] flex flex-col border border-blue-100 dark:border-slate-800">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-black text-base text-blue-950 dark:text-white">📅 اختر اليوم أو الشهر</h3>
+        <button type="button" onclick="closeDateFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-black text-sm">✕</button>
+      </div>
+      <div id="dateFilterModalList" class="overflow-y-auto space-y-3 pr-0.5 flex-1 min-h-0"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID",
+      measurementId: "YOUR_MEASUREMENT_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const APP_VERSION = "1.0.0";
+    let pendingRemoteVersion = "";
+
+    window.applyAppUpdateNow = async () => {
+      try {
+        if (pendingRemoteVersion) {
+          localStorage.setItem("app_installed_version", pendingRemoteVersion);
+          localStorage.setItem("app_last_seen_version_v1", pendingRemoteVersion);
+        }
+        document.getElementById("appUpdateBanner")?.classList.add("hidden");
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set("v", Date.now());
+      location.replace(url.toString());
+    };
+
+    function watchAppUpdates() {
+      try {
+        onSnapshot(doc(db, "freelancer_config", "app_meta"), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data() || {};
+          const remoteVer = String(data.version || "").trim();
+          const note = String(data.note || "").trim();
+          const seenVer = localStorage.getItem("app_last_seen_version_v1") || "";
+          if (remoteVer && remoteVer !== APP_VERSION && remoteVer !== seenVer) {
+            pendingRemoteVersion = remoteVer;
+            const txt = document.getElementById("appUpdateText");
+            if (txt) txt.textContent = note ? `🚀 تحديث جديد (${remoteVer}): ${note}` : `🚀 يتوفر تحديث جديد (${remoteVer})`;
+            document.getElementById("appUpdateBanner")?.classList.remove("hidden");
+          } else {
+            document.getElementById("appUpdateBanner")?.classList.add("hidden");
+          }
+        }, () => {});
+      } catch {}
+    }
+
+    (function initVersionSync() {
+      const saved = localStorage.getItem("app_installed_version");
+      if (saved && saved !== APP_VERSION) {
+        localStorage.setItem("app_installed_version", APP_VERSION);
+      } else if (!saved) {
+        localStorage.setItem("app_installed_version", APP_VERSION);
+      }
+      setTimeout(() => { watchAppUpdates(); }, 1200);
+    })();
+
+    const DEFAULT_SHOP_NAME = "سوبر ماركت";
+    const DEFAULT_MAX_WORKERS = 3;
+    const urlParams = new URLSearchParams(location.search);
+    const hasExplicitRoute = Boolean(urlParams.get("invite") || urlParams.get("mode") || urlParams.get("shop") || urlParams.get("fl_bypass"));
+    const requestedMode = ["admin", "worker", "customer"].includes(urlParams.get("mode")) ? urlParams.get("mode") : null;
+    const requestedShop = urlParams.get("shop") || null;
+    const requestedMember = urlParams.get("member") || null;
+    const isFreelancerInspect = urlParams.get("fl_inspect") === "1";
+    const isFreelancerBypass = urlParams.get("fl_bypass") === "1" && requestedMode === "admin";
+    const profileKeyForRole = (role) => `friends_profile_${role}`;
+    const bioVerifiedKey = (memberId) => `friends_bio_verified_${memberId}`;
+
+    function clearNonAdminSessions() {
+      localStorage.removeItem(profileKeyForRole("customer"));
+      localStorage.removeItem(profileKeyForRole("worker"));
+      localStorage.removeItem("friends_market_last_role");
+      sessionStorage.removeItem("friends_market_profile");
+    }
+
+    if (!hasExplicitRoute) {
+      clearNonAdminSessions();
+    }
+
+    let session = null, shopMaxWorkers = DEFAULT_MAX_WORKERS, selectedInviteRole = "customer", selectedResendMember = null, dirFilter = "customer", cmTxType = "credit", currentModalCustomerId = null, currentModalTxId = null, editingCustomerId = null, pendingDeleteMemberId = null, pendingDeleteTrashId = null, allTx = [], deletedTx = [], members = [], latestInviteUrl = "", currentMemberUnsub = null, membersListUnsub = null, txUnsub = null, trashUnsub = null, shopUnsub = null;
+    let selectedDateFilter = "";
+    let pendingOwnerAuth = null;
+    const restoringIds = new Set();
+    const deletingTxIds = new Set();
+    const deletedMemberIds = new Set();
+    let isSavingCustomerEdit = false;
+    let manifestBlobUrl = null;
+
+    window.openDateFilterModal = () => {
+      if (session?.role === "customer") return;
+      renderDateFilterModalList();
+      document.getElementById("dateFilterModal")?.classList.remove("hidden");
+    };
+    window.closeDateFilterModal = () => {
+      document.getElementById("dateFilterModal")?.classList.add("hidden");
+    };
+
+    window.setQuickDayFilter = (dateKey) => {
+      selectedDateFilter = dateKey || "";
+      renderQuickDaysBar();
+      renderTransactions();
+      closeDateFilterModal();
+    };
+
+    function renderQuickDaysBar() {
+      const bar = document.getElementById("dateFilterBar");
+      const labelEl = document.getElementById("dateFilterBtnLabel");
+      const clearBtn = document.getElementById("clearDateFilterBtn");
+      if (!bar || !labelEl) return;
+      if (session?.role === "customer") { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+
+      if (selectedDateFilter) {
+        if (selectedDateFilter.length === 7) {
+          const d = new Date(`${selectedDateFilter}-01T00:00:00`);
+          labelEl.textContent = `🗓️ شهر ${d.toLocaleDateString("ar-EG", { month: "long", year: "numeric" })}`;
+        } else {
+          const d = new Date(`${selectedDateFilter}T00:00:00`);
+          labelEl.textContent = `📅 ${d.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}`;
+        }
+        clearBtn?.classList.remove("hidden");
+      } else {
+        labelEl.textContent = "📅 فلترة حسب اليوم أو الشهر (الكل)";
+        clearBtn?.classList.add("hidden");
+      }
+    }
+
+    function renderDateFilterModalList() {
+      const listEl = document.getElementById("dateFilterModalList");
+      if (!listEl) return;
+
+      const dayCounts = {};
+      const monthCounts = {};
+      allTx.forEach(t => {
+        const key = getTxDateKey(t.createdAt);
+        const mKey = key.slice(0, 7);
+        dayCounts[key] = (dayCounts[key] || 0) + 1;
+        monthCounts[mKey] = (monthCounts[mKey] || 0) + 1;
+      });
+
+      const todayKey = getTxDateKey(Date.now());
+      if (!dayCounts[todayKey]) dayCounts[todayKey] = 0;
+
+      const grouped = {};
+      Object.keys(dayCounts).sort().reverse().forEach(k => {
+        const mKey = k.slice(0, 7);
+        if (!grouped[mKey]) grouped[mKey] = [];
+        grouped[mKey].push(k);
+      });
+
+      let html = `
+        <button type="button" onclick="setQuickDayFilter('')" class="w-full p-3 rounded-2xl border text-right font-black text-xs flex items-center justify-between transition ${!selectedDateFilter ? 'bg-blue-700 text-white border-blue-700' : 'bg-blue-50 dark:bg-slate-800 text-blue-950 dark:text-slate-200 border-blue-100 dark:border-slate-700'}">
+          <span>🌐 عرض كل العمليات (جميع الأيام)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] ${!selectedDateFilter ? 'bg-white/20 text-white' : 'bg-blue-200/70 dark:bg-slate-700 text-blue-900 dark:text-slate-200'}">${allTx.length}</span>
+        </button>`;
+
+      Object.keys(grouped).sort().reverse().forEach(mKey => {
+        const mDate = new Date(`${mKey}-01T00:00:00`);
+        const mTitle = mDate.toLocaleDateString("ar-EG", { month: "long", year: "numeric" });
+        const mActive = selectedDateFilter === mKey;
+        const mCount = monthCounts[mKey] || 0;
+
+        html += `
+          <div class="space-y-1.5">
+            <button type="button" onclick="setQuickDayFilter('${mKey}')" class="w-full px-3 py-2 rounded-xl text-xs font-black flex items-center justify-between transition ${mActive ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-sky-300'}">
+              <span>🗓️ ${mTitle} (الشهر كامل)</span>
+              <span class="text-[10px] opacity-90">${mCount} عملية</span>
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${grouped[mKey].map(key => {
+                const d = new Date(`${key}T00:00:00`);
+                const label = d.toLocaleDateString("ar-EG", { weekday: "short", day: "numeric", month: "short" });
+                const isToday = key === todayKey;
+                const active = selectedDateFilter === key;
+                return `<button type="button" onclick="setQuickDayFilter('${key}')" class="px-3 py-2.5 rounded-xl text-[11px] font-black border text-right flex items-center justify-between gap-1 transition ${active ? 'bg-blue-700 text-white border-blue-700 shadow-sm' : 'bg-blue-50/70 dark:bg-slate-800/60 text-blue-950 dark:text-slate-200 border-blue-100 dark:border-slate-700'}">
+                  <span class="truncate">${isToday ? 'اليوم • ' : ''}${label}</span>
+                  <span class="text-[10px] shrink-0 ${active ? 'text-amber-200' : 'text-slate-400'}">(${dayCounts[key]})</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    window.onDateFilterChange = (val) => {
+      selectedDateFilter = val || "";
+      renderQuickDaysBar();
+      renderTransactions();
+    };
+
+    window.clearDateFilter = () => {
+      selectedDateFilter = "";
+      renderQuickDaysBar();
+      renderTransactions();
+    };
+
+    window.openWorkerLimitModal = () => {
+      const textEl = document.getElementById("workerLimitText");
+      if (textEl) {
+        textEl.textContent = `لقد استهلكت الحد المسموح لعدد العمال في باقتك الحالية (${shopMaxWorkers} عمال). لإضافة عدد أكبر من العمال، يرجى الاشتراك وتفعيل ترقية باقة العمال عبر واتساب أو الهاتف.`;
+      }
+      document.getElementById("workerLimitModal").classList.remove("hidden");
+    };
+    window.closeWorkerLimitModal = () => document.getElementById("workerLimitModal").classList.add("hidden");
+
+    function saveLocalProfile(p) {
+      const s = JSON.stringify(p);
+      localStorage.setItem(profileKeyForRole(p.role), s);
+      localStorage.setItem("friends_market_last_role", p.role);
+      sessionStorage.setItem("friends_market_profile", s);
+    }
+
+    function readLocalProfile() {
+      if (!hasExplicitRoute) {
+        const adminOnly = JSON.parse(localStorage.getItem(profileKeyForRole("admin")) || "null");
+        return adminOnly && adminOnly.role === "admin" ? adminOnly : null;
+      }
+      if (requestedMode) {
+        const byRole = JSON.parse(localStorage.getItem(profileKeyForRole(requestedMode)) || "null");
+        if (byRole && (!requestedShop || byRole.shopId === requestedShop) && (!requestedMember || byRole.memberId === requestedMember)) return byRole;
+        return null;
+      }
+      const inTab = sessionStorage.getItem("friends_market_profile");
+      if (inTab) {
+        const p = JSON.parse(inTab);
+        if (!requestedShop || p.shopId === requestedShop) return p;
+      }
+      const lastRole = localStorage.getItem("friends_market_last_role");
+      if (lastRole) {
+        const byRole = JSON.parse(localStorage.getItem(profileKeyForRole(lastRole)) || "null");
+        if (byRole && (!requestedShop || byRole.shopId === requestedShop)) return byRole;
+      }
+      return null;
+    }
+
+    window.logoutSession = async () => {
+      if (session?.role === "customer") return;
+      const role = session?.role || requestedMode;
+      if (session?.memberId) sessionStorage.removeItem(bioVerifiedKey(session.memberId));
+      if (role) localStorage.removeItem(profileKeyForRole(role));
+      localStorage.removeItem("friends_market_last_role");
+      sessionStorage.removeItem("friends_market_profile");
+      session = null;
+      try { await signOut(auth); } catch {}
+      location.href = role ? `${location.pathname}?mode=${role}` : location.pathname;
+    };
+
+    function startLiveClock() {
+      const box = document.getElementById("liveClockBox");
+      if (!session || session.role === "customer") {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      const tick = () => {
+        const now = new Date();
+        box.textContent = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      };
+      tick();
+      clearInterval(window.__friendsClockTimer);
+      window.__friendsClockTimer = setInterval(tick, 1000);
+    }
+
+    function playCashSound(isPayment = false) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(isPayment ? [35, 30, 50] : 30);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isPayment ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(isPayment ? 880 : 587, ctx.currentTime);
+        if (isPayment) osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isPayment ? 0.22 : 0.12));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isPayment ? 0.24 : 0.14));
+      } catch {}
+    }
+
+    function syncOnlineStatus() {
+      const el = document.getElementById("offlineBanner");
+      if (el) el.classList.toggle("hidden", navigator.onLine);
+    }
+    window.addEventListener("online", syncOnlineStatus);
+    window.addEventListener("offline", syncOnlineStatus);
+    syncOnlineStatus();
+
+    window.returnToFreelancer = () => {
+      const params = new URLSearchParams(location.search);
+      const flUrl =
+        params.get("fl_return") ||
+        sessionStorage.getItem("fl_return_url") ||
+        "YOUR_FREELANCER_PANEL_URL";
+      location.href = flUrl;
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function applyTheme(mode) {
+      const dark = mode === "dark";
+      document.documentElement.classList.toggle("dark", dark);
+      localStorage.setItem("friends_theme", mode);
+      document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+    }
+    window.toggleTheme = () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+    applyTheme(localStorage.getItem("friends_theme") || "light");
+
+    function roleLabelForBadge(role) {
+      if (role === "admin") return "مدير";
+      if (role === "worker") return "عامل";
+      if (role === "customer") return "عميل";
+      return "";
+    }
+
+    function syncDynamicManifest(appTitle, iconUrl, startUrl) {
+      try {
+        if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+        const manifest = {
+          name: appTitle,
+          short_name: appTitle,
+          start_url: startUrl,
+          scope: "./",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#1e3a8a",
+          dir: "rtl",
+          lang: "ar",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" }
+          ]
+        };
+        manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        document.getElementById("dynamicManifestLink")?.setAttribute("href", manifestBlobUrl);
+      } catch {}
+    }
+
+    function applyShopBranding(shopName = DEFAULT_SHOP_NAME, role = requestedMode || "admin") {
+      const activeRole = session?.role || role;
+      const cleanName = (shopName || DEFAULT_SHOP_NAME).trim();
+      const roleText = roleLabelForBadge(activeRole);
+      const pwaTitle = roleText ? `${cleanName} - ${roleText}` : cleanName;
+      document.title = `${cleanName} - إدارة الآجل`;
+      document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", pwaTitle);
+      document.getElementById("headerShopTitle").textContent = cleanName;
+      document.getElementById("headerBrandLabel").textContent = cleanName;
+      document.getElementById("gateBrandLabel").textContent = cleanName;
+      document.getElementById("gateTitle").textContent = cleanName;
+      document.getElementById("autoInstallText").textContent = `📲 ثبّت تطبيق (${pwaTitle}) على جهازك`;
+
+      const gateRoleEl = document.getElementById("gateRoleBadge");
+      const hdrRoleEl = document.getElementById("headerRoleBadge");
+      if (roleText) {
+        gateRoleEl.textContent = roleText;
+        gateRoleEl.classList.remove("hidden");
+        hdrRoleEl.textContent = roleText;
+        hdrRoleEl.classList.remove("hidden");
+      } else {
+        gateRoleEl.classList.add("hidden");
+        hdrRoleEl.classList.add("hidden");
+      }
+
+      const safeXml = pwaTitle.replace(/[<>&"]/g, "");
+      const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1e3a8a"/><text x="96" y="38" text-anchor="middle" fill="#fde047" font-size="16" font-family="sans-serif" font-weight="bold">${safeXml.slice(0, 22)}</text><path d="M34 62H55L73 128H145L162 76H62" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="82" cy="152" r="12" fill="#7dd3fc"/><circle cx="138" cy="152" r="12" fill="#7dd3fc"/></svg>`);
+      const iconUrl = `data:image/svg+xml,${iconSvg}`;
+      let fav = document.querySelector('link[rel="icon"]');
+      if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; document.head.appendChild(fav); }
+      fav.href = iconUrl;
+      let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+      if (!appleIcon) { appleIcon = document.createElement("link"); appleIcon.rel = "apple-touch-icon"; document.head.appendChild(appleIcon); }
+      appleIcon.href = iconUrl;
+
+      const startUrl = session?.shopId && activeRole
+        ? `${location.pathname}?shop=${encodeURIComponent(session.shopId)}&mode=${encodeURIComponent(activeRole)}`
+        : (activeRole === "admin" ? location.pathname : `${location.pathname}${location.search}`);
+      syncDynamicManifest(pwaTitle, iconUrl, startUrl);
+    }
+    applyShopBranding(DEFAULT_SHOP_NAME);
+
+    if ("serviceWorker" in navigator) {
+      const swUrl = URL.createObjectURL(new Blob([`self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));`], { type: "application/javascript" }));
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtnGate").classList.remove("hidden");
+      document.getElementById("installBtnHeader").classList.remove("hidden");
+      if (session) {
+        document.getElementById("autoInstallBanner").classList.remove("hidden");
+      }
+    });
+    window.triggerInstall = async () => {
+      if (!deferredPrompt) return;
+      try { deferredPrompt.prompt(); await deferredPrompt.userChoice; } catch {}
+      deferredPrompt = null;
+      document.getElementById("autoInstallBanner").classList.add("hidden");
+    };
+
+    const shelfKey = () => new Date().toISOString().slice(0, 7);
+
+    const showErr = (m) => { const e = document.getElementById("gateError"); e.textContent = m; e.classList.remove("hidden"); };
+    const ensureAuth = async () => {
+      if (auth.currentUser) return auth.currentUser;
+      try { const cred = await signInAnonymously(auth); return cred.user; }
+      catch (e) { throw new Error(`AUTH_${e?.code || "FAILED"}`); }
+    };
+    const formatTime = (ts) => new Date(ts || Date.now()).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const formatDateOnly = (ts) => new Date(ts || Date.now()).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const formatTimeOnly = (ts) => new Date(ts || Date.now()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    const canWorkerTrash = () => session?.role === "admin" || (session?.role === "worker" && !!session.canTrash && !session.suspended);
+
+    function updateSessionBadge() {
+      if (!session) return;
+      const badges = { admin: "مدير المكان", worker: "عامل", customer: "حسابك الخاص" };
+      document.getElementById("sessionBadge").textContent = `${session.name} • ${badges[session.role]}`;
+      applyShopBranding(session.shopName || DEFAULT_SHOP_NAME, session.role);
+      const isCustomer = session.role === "customer";
+      document.getElementById("logoutHeaderBtn").classList.toggle("hidden", isCustomer);
+      document.getElementById("gateLogoutBtn").classList.toggle("hidden", isCustomer);
+      document.getElementById("subLockLogoutBtn").classList.toggle("hidden", isCustomer);
+      document.getElementById("subLockStaffActions").classList.toggle("hidden", isCustomer);
+      if (isCustomer) {
+        document.getElementById("balanceTitle").textContent = `المتبقي عليك في ${session.shopName || DEFAULT_SHOP_NAME}`;
+        document.getElementById("subDaysBadge").classList.add("hidden");
+      }
+    }
+
+    function compressAvatarFile(file, maxSize = 140, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        if (!file.type || !file.type.startsWith("image/")) return reject(new Error("INVALID_TYPE"));
+        if (file.size > 6 * 1024 * 1024) return reject(new Error("TOO_LARGE"));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("READ_FAIL"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("IMG_FAIL"));
+          img.onload = () => {
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = maxSize; canvas.height = maxSize;
+              const side = Math.min(img.width, img.height);
+              canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, maxSize, maxSize);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              if (dataUrl.length > 450000) return reject(new Error("ENCODED_LARGE"));
+              resolve(dataUrl);
+            } catch { reject(new Error("CANVAS_FAIL")); }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function avatarBadge(name, avatar, role = "worker") {
+      if (role !== "customer" && avatar) {
+        return `<img src="${avatar}" alt="${name}" class="w-9 h-9 rounded-full object-cover border border-blue-200 inline-block shrink-0" />`;
+      }
+      return `<span class="w-9 h-9 rounded-full bg-blue-200 text-blue-900 text-xs font-black inline-flex items-center justify-center shrink-0">${(name || "م")[0]}</span>`;
+    }
+
+    async function consumeInviteTransaction(inviteId) {
+      await ensureAuth();
+      const invRef = doc(db, "invites", inviteId);
+      return await runTransaction(db, async (tx) => {
+        const snap = await tx.get(invRef);
+        if (!snap.exists()) throw new Error("NOT_FOUND");
+        const data = snap.data();
+        if (data.used === true) throw new Error("ALREADY_USED");
+        tx.update(invRef, { used: true, usedAt: Date.now() });
+        return data;
+      });
+    }
+
+    function watchShopSubscription(shopId) {
+      if (shopUnsub) shopUnsub();
+      if (!shopId) return;
+      shopUnsub = onSnapshot(doc(db, "shops", shopId), (snap) => {
+        const isCustomer = session?.role === "customer";
+        const badge = document.getElementById("subDaysBadge");
+        const titleEl = document.getElementById("subLockTitle");
+        const iconEl = document.getElementById("subLockIcon");
+        const reasonEl = document.getElementById("subLockReason");
+        const metaEl = document.getElementById("subLockShopMeta");
+        if (!snap.exists()) {
+          badge.classList.add("hidden");
+          iconEl.textContent = "🔒";
+          titleEl.textContent = "الموقع مقفول";
+          reasonEl.textContent = isCustomer
+            ? "هذا الموقع متوقف حالياً."
+            : "تم إيقاف هذا المحل. للتشغيل والتواصل يرجى الاتصال أو مراسلة واتساب: YOUR_PHONE_NUMBER.";
+          metaEl.textContent = isCustomer ? "" : `كود المحل: ${shopId}`;
+          if (!isFreelancerInspect) document.getElementById("subscriptionLockScreen").classList.remove("hidden");
+          return;
+        }
+        const s = snap.data();
+        const parsedMax = Number(s.maxWorkers);
+        shopMaxWorkers = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : DEFAULT_MAX_WORKERS;
+        const expired = s.expiresAt && Number(s.expiresAt) > 0 && Number(s.expiresAt) < Date.now();
+        const locked = s.status !== "active" || expired;
+        if (s.shopName) {
+          session.shopName = s.shopName;
+          saveLocalProfile(session);
+          updateSessionBadge();
+        }
+        const daysLeft = s.expiresAt && Number(s.expiresAt) > 0 ? Math.max(0, Math.ceil((Number(s.expiresAt) - Date.now()) / 86400000)) : null;
+        if (daysLeft !== null && !isCustomer) {
+          badge.classList.remove("hidden");
+          badge.textContent = locked ? "منتهي" : `${daysLeft} يوم`;
+        } else {
+          badge.classList.add("hidden");
+        }
+        if (locked && !isFreelancerInspect) {
+          if (s.status === "pending_subscription") {
+            iconEl.textContent = "✨";
+            titleEl.textContent = "تم إنشاء الحساب بنجاح";
+            reasonEl.textContent = isCustomer
+              ? "هذا الموقع قيد التجهيز والتفعيل حالياً."
+              : "تم إنشاء حسابك بنجاح، وهو الآن بانتظار تفعيل الاشتراك. لتفعيل باقة المحل يرجى التواصل على واتساب أو الاتصال على الرقم: YOUR_PHONE_NUMBER.";
+          } else {
+            iconEl.textContent = "⛔";
+            titleEl.textContent = "تم إنهاء الاشتراك";
+            reasonEl.textContent = isCustomer
+              ? "هذا الموقع متوقف حالياً."
+              : "تم إنهاء الاشتراك الخاص بك وانتهت مدة الباقة الحالية. لإعادة التشغيل وتجديد الاشتراك يرجى التواصل على واتساب أو الهاتف: YOUR_PHONE_NUMBER.";
+          }
+          metaEl.textContent = isCustomer ? "" : `المحل: ${s.shopName || shopId} • هاتف الدعم: YOUR_PHONE_NUMBER`;
+          document.getElementById("subscriptionLockScreen").classList.remove("hidden");
+        } else {
+          document.getElementById("subscriptionLockScreen").classList.add("hidden");
+        }
+      }, (err) => console.warn("Shop watch error:", err));
+    }
+
+    async function bootstrap() {
+      const saved = readLocalProfile();
+      const urlInvite = urlParams.get("invite");
+
+      if (urlInvite) {
+        try {
+          const inv = await consumeInviteTransaction(urlInvite);
+          const shopId = inv.shopId || requestedShop || "default_shop";
+          let shopName = DEFAULT_SHOP_NAME;
+          try { const sSnap = await getDoc(doc(db, "shops", shopId)); if (sSnap.exists() && sSnap.data()?.shopName) shopName = sSnap.data().shopName; } catch {}
+          const localProfile = {
+            role: inv.role, name: inv.name, phone: inv.phone || "",
+            shopId, shopName,
+            memberId: inv.memberId, customerId: inv.role === "customer" ? inv.memberId : null,
+            canDelete: inv.role === "worker" ? !!inv.canDelete : false,
+            canPay: inv.role === "worker" ? !!inv.canPay : false,
+            canTrash: inv.role === "worker" ? !!inv.canTrash : false
+          };
+          saveLocalProfile(localProfile);
+          history.replaceState({}, document.title, `${location.pathname}?shop=${localProfile.shopId}&mode=${inv.role}`);
+          session = localProfile;
+          return session.role === "customer" ? openApp() : showSecureGate();
+        } catch (e) {
+          if (saved) { session = saved; return session.role === "customer" ? openApp() : showSecureGate(); }
+          document.getElementById("gateStatus").textContent = "الرابط غير صالح";
+          return showErr(e.message === "ALREADY_USED" ? "تم استخدام هذا الرابط من قبل وتعطّل." : "هذا الرابط غير موجود أو تم حذفه.");
+        }
+      }
+
+      if (isFreelancerBypass && requestedShop) {
+        try {
+          await ensureAuth();
+          const sSnap = await getDoc(doc(db, "shops", requestedShop));
+          const s = sSnap.exists() ? sSnap.data() : {};
+          session = {
+            role: "admin",
+            name: s.ownerName || "المدير",
+            avatar: s.ownerAvatar || "",
+            shopId: requestedShop,
+            shopName: s.shopName || DEFAULT_SHOP_NAME,
+            memberId: requestedMember || `admin_${requestedShop}`,
+            canDelete: true, canPay: true, canTrash: true
+          };
+          saveLocalProfile(session);
+          sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+          return openApp();
+        } catch {}
+      }
+
+      if (saved) {
+        session = saved;
+        ensureAuth().catch(() => {});
+        if (isFreelancerInspect && session.memberId) {
+          sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+          return openApp();
+        }
+        return session.role === "customer" ? openApp() : showSecureGate();
+      }
+
+      if (requestedShop && requestedMode === "admin") {
+        try {
+          await ensureAuth();
+          const sSnap = await getDoc(doc(db, "shops", requestedShop));
+          if (sSnap.exists()) {
+            const s = sSnap.data();
+            session = {
+              role: "admin",
+              name: s.ownerName || "المدير",
+              avatar: s.ownerAvatar || "",
+              shopId: requestedShop,
+              shopName: s.shopName || DEFAULT_SHOP_NAME,
+              memberId: `admin_${requestedShop}`,
+              canDelete: true, canPay: true, canTrash: true
+            };
+            saveLocalProfile(session);
+            return showSecureGate();
+          }
+        } catch {}
+      }
+
+      if (requestedShop && requestedMember && (requestedMode === "worker" || requestedMode === "customer")) {
+        try {
+          await ensureAuth();
+          const mSnap = await getDoc(doc(db, "members", requestedMember));
+          if (mSnap.exists()) {
+            const m = mSnap.data();
+            const sSnap = await getDoc(doc(db, "shops", requestedShop));
+            const shopName = sSnap.exists() ? (sSnap.data()?.shopName || DEFAULT_SHOP_NAME) : DEFAULT_SHOP_NAME;
+            session = {
+              role: requestedMode,
+              name: m.name || (requestedMode === "worker" ? "عامل" : "عميل"),
+              phone: m.phone || "",
+              avatar: m.avatar || "",
+              shopId: requestedShop,
+              shopName,
+              memberId: mSnap.id,
+              customerId: requestedMode === "customer" ? mSnap.id : null,
+              canDelete: !!m.canDelete,
+              canPay: !!m.canPay,
+              canTrash: !!m.canTrash,
+              suspended: !!m.suspended
+            };
+            saveLocalProfile(session);
+            if (isFreelancerInspect && session.memberId) {
+              sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+              return openApp();
+            }
+            return session.role === "customer" ? openApp() : showSecureGate();
+          }
+        } catch {}
+      }
+
+      if (!hasExplicitRoute || requestedMode === "admin") {
+        applyShopBranding(DEFAULT_SHOP_NAME, "admin");
+        document.getElementById("gateStatus").textContent = "دخول أو إنشاء حساب المدير";
+        document.getElementById("adminFirstTimeBox").classList.remove("hidden");
+      } else {
+        applyShopBranding(DEFAULT_SHOP_NAME, requestedMode);
+        document.getElementById("gateStatus").textContent = "يلزم فتح رابط الدعوة الخاص بهذا الحساب";
+        showErr("هذا الجهاز لا يحتوي على جلسة محفوظة لهذا الدور.");
+      }
+    }
+
+    window.showAdminAuthBox = () => {
+      document.getElementById("secureAuthBox").classList.add("hidden");
+      document.getElementById("adminFirstTimeBox").classList.remove("hidden");
+    };
+
+    function showSecureGate() {
+      if (session?.memberId && sessionStorage.getItem(bioVerifiedKey(session.memberId)) === "1") {
+        return openApp();
+      }
+      applyShopBranding(session.shopName || DEFAULT_SHOP_NAME, session.role);
+      document.getElementById("gateStatus").textContent = "مطلوب التحقق بحماية التليفون";
+      document.getElementById("secureRoleLabel").textContent = session.role === "admin" ? `المدير (${session.name})` : `عامل (${session.name})`;
+      document.getElementById("secureAuthBox").classList.remove("hidden");
+      if (session.role === "admin") document.getElementById("switchOwnerGoogleBtn").classList.remove("hidden");
+      if (!isFreelancerBypass && (session.role === "admin" || session.role === "worker")) {
+        setTimeout(() => {
+          if (session && sessionStorage.getItem(bioVerifiedKey(session.memberId)) !== "1") {
+            window.loginWithBiometric(true);
+          }
+        }, 350);
+      }
+    }
+
+    window.loginOwnerProvider = async (providerName = "google") => {
+      try {
+        document.getElementById("gateError").classList.add("hidden");
+        const provider = new GoogleAuthProvider();
+        const res = await signInWithPopup(auth, provider);
+        const uid = res.user.uid;
+        const shopId = `shop_${uid.slice(0, 12)}`;
+        const ref = doc(db, "shops", shopId);
+        const snap = await getDoc(ref);
+
+        if (snap.exists()) {
+          const s = snap.data();
+          session = {
+            role: "admin",
+            name: s.ownerName || res.user.displayName || "المدير",
+            avatar: s.ownerAvatar || res.user.photoURL || "",
+            shopId,
+            shopName: s.shopName || DEFAULT_SHOP_NAME,
+            memberId: `admin_${uid}`,
+            canDelete: true, canPay: true, canTrash: true
+          };
+          saveLocalProfile(session);
+          sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+          history.replaceState({}, document.title, `${location.pathname}?shop=${shopId}&mode=admin`);
+          document.getElementById("adminFirstTimeBox").classList.add("hidden");
+          openApp();
+          return;
+        }
+
+        pendingOwnerAuth = {
+          uid,
+          shopId,
+          providerName,
+          email: res.user.email || "",
+          avatar: res.user.photoURL || "",
+          displayName: res.user.displayName || ""
+        };
+        document.getElementById("ownerNameInput").value = res.user.displayName || "";
+        document.getElementById("ownerOnboardingBox").classList.remove("hidden");
+        document.getElementById("gateStatus").textContent = "أدخل بيانات المحل لإكمال إنشاء الحساب";
+      } catch (e) { showErr(e.message || "تعذر تسجيل الدخول"); }
+    };
+
+    window.completeOwnerRegistration = async () => {
+      if (!pendingOwnerAuth) return showErr("سجّل الدخول بحساب Google أولاً.");
+      const shopName = document.getElementById("shopNameInput").value.trim();
+      const ownerName = document.getElementById("ownerNameInput").value.trim();
+      const ownerPhone = document.getElementById("ownerPhoneInput").value.trim();
+      if (!shopName || !ownerName || !ownerPhone) return showErr("أدخل اسم المحل واسم المدير ورقم التليفون.");
+      try {
+        await ensureAuth();
+        const { uid, shopId, providerName, email, avatar } = pendingOwnerAuth;
+        const ref = doc(db, "shops", shopId);
+        await setDoc(ref, {
+          shopId,
+          shopName,
+          ownerUid: uid,
+          provider: providerName,
+          ownerName,
+          ownerPhone,
+          ownerEmail: email,
+          ownerAvatar: avatar,
+          status: "pending_subscription",
+          plan: "pending",
+          maxWorkers: DEFAULT_MAX_WORKERS,
+          expiresAt: 0,
+          createdAt: Date.now()
+        }, { merge: true });
+
+        session = {
+          role: "admin",
+          name: ownerName,
+          avatar,
+          shopId,
+          shopName,
+          memberId: `admin_${uid}`,
+          canDelete: true, canPay: true, canTrash: true
+        };
+        saveLocalProfile(session);
+        sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+        history.replaceState({}, document.title, `${location.pathname}?shop=${shopId}&mode=admin`);
+        document.getElementById("adminFirstTimeBox").classList.add("hidden");
+        openApp();
+      } catch (e) { showErr(e.message || "تعذر إنشاء الحساب"); }
+    };
+
+    window.loginWithBiometric = async (isAuto = false) => {
+      if (!window.PublicKeyCredential) return isAuto ? null : showErr("المتصفح لا يدعم حماية التليفون.");
+      try {
+        const key = `friends_passkey_${session.memberId}`;
+        const savedId = localStorage.getItem(key);
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        if (!savedId) {
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: session.shopName || DEFAULT_SHOP_NAME },
+              user: { id: new TextEncoder().encode(session.memberId), name: session.name, displayName: session.name },
+              pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+              authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "preferred" }
+            }
+          });
+          localStorage.setItem(key, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+        } else {
+          await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: Uint8Array.from(atob(savedId), c => c.charCodeAt(0)), type: "public-key" }],
+              userVerification: "preferred"
+            }
+          });
+        }
+        sessionStorage.setItem(bioVerifiedKey(session.memberId), "1");
+        document.getElementById("gateError").classList.add("hidden");
+        openApp();
+      } catch {
+        if (!isAuto) showErr("تعذر التحقق بحماية التليفون.");
+      }
+    };
+
+    function syncTrashAccessUI() {
+      const allowed = canWorkerTrash();
+      const navTrash = document.getElementById("navTrash");
+      const tabTrash = document.getElementById("tabTrash");
+      if (navTrash) {
+        navTrash.classList.toggle("hidden", !allowed);
+        navTrash.style.display = allowed ? "" : "none";
+      }
+      if (allowed) {
+        listenTrash();
+      } else {
+        if (trashUnsub) { trashUnsub(); trashUnsub = null; }
+        deletedTx = [];
+        if (tabTrash) {
+          tabTrash.classList.add("hidden");
+        }
+        const activeNav = document.getElementById("navTrash");
+        if (activeNav && activeNav.classList.contains("bg-blue-50")) {
+          window.switchTab("tabHome");
+        }
+      }
+    }
+
+    function watchCurrentMember() {
+      if (currentMemberUnsub) currentMemberUnsub();
+      if (!session || session.role !== "worker" || !session.memberId) return;
+      currentMemberUnsub = onSnapshot(doc(db, "members", session.memberId), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        session.suspended = !!d.suspended;
+        session.canPay = !!d.canPay;
+        session.canDelete = !!d.canDelete;
+        session.canTrash = !!d.canTrash;
+        if (d.avatar) session.avatar = d.avatar; else delete session.avatar;
+        saveLocalProfile(session);
+        document.getElementById("suspendedLockScreen").classList.toggle("hidden", !session.suspended || isFreelancerInspect);
+        updateCmPayPermission();
+        syncTrashAccessUI();
+        if (currentModalCustomerId && !document.getElementById("customerModal").classList.contains("hidden")) openCustomerModal(currentModalCustomerId);
+        if (currentModalTxId && !document.getElementById("txModal").classList.contains("hidden")) openTxModal(currentModalTxId);
+      });
+    }
+
+    function openApp() {
+      document.getElementById("gateScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      updateSessionBadge();
+      startLiveClock();
+      if (isFreelancerInspect) {
+        document.getElementById("flInspectBanner")?.classList.remove("hidden");
+      }
+      if (deferredPrompt) {
+        document.getElementById("autoInstallBanner").classList.remove("hidden");
+      }
+      if (session.role === "admin" || session.role === "worker") {
+        document.getElementById("navCustomers").classList.remove("hidden");
+        document.getElementById("navInvite").classList.remove("hidden");
+        document.getElementById("dateFilterBar")?.classList.remove("hidden");
+        if (session.role === "admin") {
+          document.getElementById("dirFilterWrap").classList.remove("hidden");
+          document.getElementById("inviteRoleCards").className = "grid grid-cols-2 gap-3";
+          document.getElementById("roleCardWorker").classList.remove("hidden");
+          document.getElementById("inviteSectionTitle").textContent = "🔗 الدعوات والحسابات";
+          selectRoleCard(selectedInviteRole);
+        } else {
+          document.getElementById("inviteRoleCards").className = "grid grid-cols-1 gap-3";
+          document.getElementById("roleCardWorker").classList.add("hidden");
+          document.getElementById("workerPermsWrap").classList.add("hidden");
+          document.getElementById("inviteSectionTitle").textContent = "🔗 دعوة عميل جديد";
+          selectedInviteRole = "customer";
+          selectRoleCard("customer");
+        }
+        syncTrashAccessUI();
+        loadMembers();
+      } else {
+        document.getElementById("bottomNav").classList.add("hidden");
+        document.getElementById("customerSummaryRow").classList.remove("hidden");
+        document.getElementById("dateFilterBar")?.classList.add("hidden");
+        document.getElementById("tabTrash")?.classList.add("hidden");
+        const navTrashEl = document.getElementById("navTrash");
+        if (navTrashEl) { navTrashEl.classList.add("hidden"); navTrashEl.style.display = "none"; }
+      }
+      watchShopSubscription(session.shopId);
+      watchCurrentMember();
+      listenTransactions();
+    }
+
+    window.switchTab = (tabId) => {
+      if (tabId === "tabTrash" && !canWorkerTrash()) {
+        tabId = "tabHome";
+        showToast("⛔ غير مسموح لك بالوصول إلى سلة المحذوفات");
+      }
+      if (tabId === "tabInvite" && !["admin", "worker"].includes(session?.role)) tabId = "tabHome";
+      ["tabHome", "tabCustomers", "tabInvite", "tabTrash"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.remove("hidden");
+        target.classList.remove("tab-enter");
+        void target.offsetWidth;
+        target.classList.add("tab-enter");
+      }
+      const map = { tabHome: "navHome", tabCustomers: "navCustomers", tabInvite: "navInvite", tabTrash: "navTrash" };
+      Object.values(map).forEach(n => {
+        const el = document.getElementById(n);
+        if (el) el.className = "flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-500 font-bold text-[11px] transition-all";
+      });
+      const active = document.getElementById(map[tabId]);
+      if (active) active.className = "flex-1 flex flex-col items-center gap-0.5 py-1 rounded-xl text-blue-800 dark:text-sky-300 bg-blue-50 dark:bg-slate-800 font-black text-[11px] transition-all";
+    };
+
+    window.setDirFilter = (role) => { dirFilter = role; document.getElementById("dirFilterCust").className = role === "customer" ? "px-3 py-1 rounded-lg bg-blue-700 text-white" : "px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300"; document.getElementById("dirFilterWork").className = role === "worker" ? "px-3 py-1 rounded-lg bg-blue-700 text-white" : "px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300"; renderCustomersList(); };
+    window.switchInviteMode = (mode) => { const isResend = mode === "resend"; document.getElementById("inviteResendBox").classList.toggle("hidden", !isResend); document.getElementById("inviteNewBox").classList.toggle("hidden", isResend); document.getElementById("invModeResend").className = isResend ? "px-3 py-1.5 rounded-lg bg-blue-700 text-white" : "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300"; document.getElementById("invModeNew").className = !isResend ? "px-3 py-1.5 rounded-lg bg-blue-700 text-white" : "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300"; };
+    window.selectRoleCard = (role) => {
+      if (role === "worker" && session?.role !== "admin") role = "customer";
+      selectedInviteRole = role;
+      const active = "p-3.5 rounded-2xl border-2 border-blue-700 bg-blue-50 dark:bg-blue-950 text-blue-950 dark:text-blue-200 font-black text-sm text-center", idle = "p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-black text-sm text-center";
+      document.getElementById("roleCardCustomer").className = role === "customer" ? active : idle;
+      document.getElementById("roleCardWorker").className = role === "worker" ? active : idle;
+      document.getElementById("workerPermsWrap").classList.toggle("hidden", role !== "worker" || session?.role !== "admin");
+      selectedResendMember = null;
+      renderResendCandidates();
+    };
+
+    function loadMembers() {
+      if (membersListUnsub) membersListUnsub();
+      const q = session?.shopId ? query(collection(db, "members"), where("shopId", "==", session.shopId)) : collection(db, "members");
+      membersListUnsub = onSnapshot(q, (snap) => {
+        members = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => !deletedMemberIds.has(m.id));
+        renderCustomersList();
+        renderResendCandidates();
+      }, (err) => console.warn("Members listen error:", err));
+    }
+
+    window.renderResendCandidates = () => {
+      const qText = (document.getElementById("resendSearchInput")?.value || "").trim().toLowerCase();
+      const targetRole = session?.role === "admin" ? selectedInviteRole : "customer";
+      const list = members.filter(m => {
+        if (m.role !== targetRole) return false;
+        return !qText || (m.name || "").toLowerCase().includes(qText) || (m.phone || "").includes(qText);
+      });
+      document.getElementById("resendCandidatesList").innerHTML = list.length ? list.map(m => `
+        <button type="button" onclick="issueInviteForMemberId('${m.id}')" class="w-full p-3 rounded-2xl border text-right flex items-center justify-between ${selectedResendMember?.id === m.id ? "border-blue-700 bg-blue-50 dark:bg-blue-950" : "border-blue-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60"}">
+          <div class="flex items-center gap-2 min-w-0">
+            ${avatarBadge(m.name, m.avatar, m.role)}
+            <div class="min-w-0">
+              <p class="font-black text-sm text-blue-950 dark:text-white truncate">${m.name}</p>
+              <p class="text-[11px] text-slate-500 font-bold truncate">${m.phone || "بدون رقم"}</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${m.role === "customer" ? "bg-sky-100 text-blue-900" : "bg-amber-100 text-amber-900"}">${m.role === "customer" ? "عميل" : "عامل"}</span>
+        </button>`).join("") : `<p class="text-center text-slate-400 text-xs font-bold py-3">لا توجد حسابات في هذا القسم</p>`;
+    };
+
+    window.issueInviteForMemberId = async (id) => {
+      if (!["admin", "worker"].includes(session?.role) || (session.role === "worker" && session.suspended)) return;
+      const member = members.find(m => m.id === id);
+      if (!member) return;
+      if (member.role !== "customer" && session.role !== "admin") return showToast("⚠️ غير مسموح للعامل بإرسال دعوة لعامل");
+      try {
+        await ensureAuth();
+        selectedInviteRole = member.role;
+        selectedResendMember = member;
+        renderResendCandidates();
+        const invRef = await addDoc(collection(db, "invites"), {
+          shopId: session.shopId, memberId: member.id, name: member.name, phone: member.phone || "", role: member.role,
+          canDelete: member.role === "worker" ? !!member.canDelete : false,
+          canPay: member.role === "worker" ? !!member.canPay : false,
+          canTrash: member.role === "worker" ? !!member.canTrash : false,
+          used: false, nonce: crypto.randomUUID(), createdAt: Date.now(), createdBy: session.name
+        });
+        latestInviteUrl = `${location.origin}${location.pathname}?invite=${invRef.id}&shop=${session.shopId}&mode=${member.role}`;
+        document.getElementById("inviteUrlOut").textContent = latestInviteUrl;
+        document.getElementById("inviteTargetLabel").textContent = `${member.role === "customer" ? "عميل" : "عامل"}: ${member.name}`;
+        document.getElementById("inviteOutBox").classList.remove("hidden");
+        document.getElementById("copyInviteBtn").textContent = "📋 نسخ الرابط";
+        showToast("✓ تم توليد رابط الدعوة");
+      } catch (e) { showToast(`⚠️ تعذر توليد الدعوة (${e?.code || e?.message || "Firestore"})`); }
+    };
+
+    window.createOneTimeInvite = async () => {
+      if (!["admin", "worker"].includes(session?.role) || (session.role === "worker" && session.suspended)) return;
+      const btn = document.getElementById("createInviteBtn");
+      const role = session.role === "admin" ? selectedInviteRole : "customer";
+      const name = document.getElementById("invName").value.trim();
+      const phone = document.getElementById("invPhone").value.trim();
+      if (!name) return showToast("⚠️ اكتب الاسم أولاً");
+      if (role === "worker") {
+        const currentWorkersCount = members.filter(m => m.role === "worker").length;
+        if (currentWorkersCount >= shopMaxWorkers) {
+          openWorkerLimitModal();
+          return;
+        }
+      }
+      btn.disabled = true;
+      try {
+        await ensureAuth();
+        const canPay = role === "worker" ? !!document.getElementById("invCanPay").checked : false;
+        const canDelete = role === "worker" ? !!document.getElementById("invCanDelete").checked : false;
+        const canTrash = role === "worker" ? !!document.getElementById("invCanTrash").checked : false;
+        let avatar = "";
+        if (role === "worker") {
+          const avatarFile = document.getElementById("invAvatarFile")?.files?.[0];
+          if (avatarFile) {
+            try { avatar = await compressAvatarFile(avatarFile); }
+            catch (err) { showToast(err.message === "TOO_LARGE" || err.message === "ENCODED_LARGE" ? "⚠️ حجم الصورة كبير، تم إنشاء الحساب بدونها" : "⚠️ تعذر قراءة الصورة، تم إنشاء الحساب بدونها"); }
+          }
+        }
+        const mRef = await addDoc(collection(db, "members"), { shopId: session.shopId, name, phone, role, canPay, canDelete, canTrash, suspended: false, avatar, createdAt: Date.now(), createdBy: session.name });
+        await window.issueInviteForMemberId(mRef.id);
+        document.getElementById("invName").value = ""; document.getElementById("invPhone").value = "";
+        if (document.getElementById("invAvatarFile")) document.getElementById("invAvatarFile").value = "";
+      } catch (e) { showToast(`⚠️ تعذر إنشاء الحساب (${e?.code || e?.message || "Firestore"})`); }
+      finally { btn.disabled = false; }
+    };
+
+    window.copyInvite = async () => { if (!latestInviteUrl) return; await navigator.clipboard?.writeText(latestInviteUrl).catch(() => {}); document.getElementById("copyInviteBtn").textContent = "✓ تم النسخ"; setTimeout(() => { document.getElementById("copyInviteBtn").textContent = "📋 نسخ الرابط"; }, 2200); };
+    window.shareInvite = async () => { if (!latestInviteUrl) return; if (navigator.share) await navigator.share({ title: session.shopName || DEFAULT_SHOP_NAME, url: latestInviteUrl }).catch(() => {}); else window.copyInvite(); };
+
+    window.toggleMemberFlag = async (id, field, current) => { if (session?.role === "admin") await updateDoc(doc(db, "members", id), { [field]: !current, updatedAt: Date.now(), updatedBy: session.name }); };
+    window.uploadMemberAvatar = async (id, input) => {
+      const m = members.find(x => x.id === id);
+      if (session?.role !== "admin" || m?.role === "customer" || !input.files?.[0]) return;
+      try { await ensureAuth(); const avatar = await compressAvatarFile(input.files[0]); await updateDoc(doc(db, "members", id), { avatar, updatedAt: Date.now(), updatedBy: session.name }); showToast("✓ تم تحديث الصورة"); }
+      catch { showToast("⚠️ تعذر رفع الصورة"); } finally { input.value = ""; }
+    };
+    window.removeMemberAvatar = async (id) => { if (session?.role === "admin") { await updateDoc(doc(db, "members", id), { avatar: "", updatedAt: Date.now(), updatedBy: session.name }); showToast("✓ تم حذف الصورة"); } };
+
+    window.openEditCustomerModal = (memberId) => {
+      if (session?.role !== "admin") return;
+      const m = members.find(x => x.id === memberId); if (!m) return;
+      editingCustomerId = memberId;
+      document.getElementById("editCustModalTitle").textContent = m.role === "worker" ? "✏️ تعديل بيانات العامل" : "✏️ تعديل بيانات العميل";
+      document.getElementById("editCustName").value = m.name || ""; document.getElementById("editCustPhone").value = m.phone || "";
+      document.getElementById("editCustomerModal").classList.remove("hidden");
+    };
+    window.closeEditCustomerModal = () => { editingCustomerId = null; isSavingCustomerEdit = false; document.getElementById("editCustomerModal").classList.add("hidden"); };
+    window.saveEditedCustomer = async () => {
+      if (!editingCustomerId || session?.role !== "admin" || isSavingCustomerEdit) return;
+      const m = members.find(x => x.id === editingCustomerId); if (!m) return;
+      const name = document.getElementById("editCustName").value.trim(), phone = document.getElementById("editCustPhone").value.trim();
+      if (!name) return showToast("⚠️ اكتب الاسم أولاً");
+      isSavingCustomerEdit = true;
+      const btn = document.getElementById("saveEditCustBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await ensureAuth();
+        const targetId = editingCustomerId;
+        await setDoc(doc(db, "members", targetId), { name, phone, updatedAt: Date.now(), updatedBy: session.name }, { merge: true });
+        members = members.map(x => x.id === targetId ? { ...x, name, phone } : x);
+        if (m.role === "customer") {
+          await Promise.all(allTx.filter(t => t.customerId === targetId).map(t => setDoc(doc(db, "transactions", t.id), { customerName: name }, { merge: true })));
+        }
+        closeEditCustomerModal();
+        renderCustomersList();
+        renderResendCandidates();
+        showToast("✓ تم حفظ البيانات");
+      } catch (e) {
+        showToast(`⚠️ تعذر حفظ البيانات (${e?.code || "Firestore"})`);
+      } finally {
+        isSavingCustomerEdit = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.requestDeleteMember = (memberId) => { if (session?.role === "admin") { pendingDeleteMemberId = pendingDeleteMemberId === memberId ? null : memberId; renderCustomersList(); } };
+    window.confirmDeleteMember = async (memberId) => {
+      if (session?.role !== "admin" || deletedMemberIds.has(memberId)) return;
+      const card = document.getElementById(`memberCard_${memberId}`); if (card) card.classList.add("row-deleting");
+      deletedMemberIds.add(memberId);
+      members = members.filter(m => m.id !== memberId);
+      pendingDeleteMemberId = null;
+      renderCustomersList();
+      renderResendCandidates();
+      try {
+        await ensureAuth();
+        await deleteDoc(doc(db, "members", memberId));
+        showToast("✓ تم حذف الحساب");
+      } catch (e) {
+        deletedMemberIds.delete(memberId);
+        if (card) card.classList.remove("row-deleting");
+        showToast(`⚠️ تعذر حذف الحساب (${e?.code || "Firestore"})`);
+      }
+    };
+
+    window.renderCustomersList = () => {
+      const qText = (document.getElementById("customerDirectorySearch")?.value || "").trim().toLowerCase();
+      const activeFilter = session?.role === "admin" ? dirFilter : "customer";
+      const filtered = members.filter(m => !deletedMemberIds.has(m.id) && m.role === activeFilter && (!qText || (m.name || "").toLowerCase().includes(qText) || (m.phone || "").includes(qText)));
+      document.getElementById("customersList").innerHTML = filtered.length ? filtered.map(m => {
+        const cTx = allTx.filter(t => t.customerId === m.id);
+        const cCredits = cTx.filter(t => Number(t.amount) >= 0).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const cPaid = cTx.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+        const rem = cCredits - cPaid;
+        const paidPct = cCredits > 0 ? Math.min(100, Math.round((cPaid / cCredits) * 100)) : (cPaid > 0 ? 100 : 0);
+        const confirming = pendingDeleteMemberId === m.id;
+        return `
+          <div id="memberCard_${m.id}" class="p-4 rounded-2xl bg-blue-50/80 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 space-y-3 pop-in">
+            <div onclick="${m.role === "customer" ? `openCustomerModal('${m.id}')` : ""}" class="flex items-center gap-3 ${m.role === "customer" ? "cursor-pointer" : ""}">
+              ${avatarBadge(m.name, m.avatar, m.role)}
+              <div class="min-w-0 flex-1">
+                <p class="font-black text-blue-950 dark:text-white text-sm truncate">${m.name || "بدون اسم"} ${m.suspended ? '<span class="text-xs text-amber-600">(موقوف)</span>' : ''}</p>
+                <p class="text-[11px] text-slate-500 font-bold truncate">${m.phone || "بدون رقم"} ${m.role === "customer" ? `• باقي عليه: <strong class="text-blue-800 dark:text-sky-300">${rem} ج.م</strong>` : ""}</p>
+                ${(m.role === "customer" && cCredits > 0) ? `<div class="mt-1.5 flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-emerald-500 to-sky-500 rounded-full transition-all" style="width:${paidPct}%"></div></div><span class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 shrink-0">${paidPct}% مسدد</span></div>` : ""}
+              </div>
+            </div>
+            ${session?.role === "admin" ? `
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="event.stopPropagation(); openEditCustomerModal('${m.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-blue-100 text-blue-900">✏️ تعديل</button>
+                <button onclick="event.stopPropagation(); requestDeleteMember('${m.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-rose-100 text-rose-800">🗑️ حذف</button>
+                ${m.role === "worker" ? `<label class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-sky-100 text-blue-900 cursor-pointer">📷 صورة<input type="file" accept="image/*" class="hidden" onchange="uploadMemberAvatar('${m.id}', this)" /></label>` : ""}
+                ${(m.role === "worker" && m.avatar) ? `<button onclick="event.stopPropagation(); removeMemberAvatar('${m.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-rose-100 text-rose-800">🗑️ صورة</button>` : ""}
+              </div>
+            ` : ""}
+            ${(session?.role === "admin" && confirming) ? `<div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2"><span class="text-xs font-black text-rose-700 dark:text-rose-200">تأكيد حذف "${m.name}"؟</span><div class="flex gap-1.5"><button onclick="confirmDeleteMember('${m.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">تأكيد</button><button onclick="requestDeleteMember('${m.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">إلغاء</button></div></div>` : ""}
+            ${(session?.role === "admin" && m.role === "worker") ? `<div class="pt-2.5 border-t border-blue-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs font-black"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sr-only" ${m.canPay ? "checked" : ""} onchange="toggleMemberFlag('${m.id}','canPay',${!!m.canPay})" /><span class="toggle-pill ${m.canPay ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"}"></span><span>دفع</span></label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sr-only" ${m.canDelete ? "checked" : ""} onchange="toggleMemberFlag('${m.id}','canDelete',${!!m.canDelete})" /><span class="toggle-pill ${m.canDelete ? "bg-sky-600" : "bg-slate-300 dark:bg-slate-600"}"></span><span>حذف</span></label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sr-only" ${m.canTrash ? "checked" : ""} onchange="toggleMemberFlag('${m.id}','canTrash',${!!m.canTrash})" /><span class="toggle-pill ${m.canTrash ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-600"}"></span><span>السلة</span></label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sr-only" ${!m.suspended ? "checked" : ""} onchange="toggleMemberFlag('${m.id}','suspended',${!!m.suspended})" /><span class="toggle-pill ${!m.suspended ? "bg-emerald-500" : "bg-amber-500"}"></span><span>${m.suspended ? "موقوف" : "نشط"}</span></label></div>` : ""}
+          </div>`;
+      }).join("") : `<p class="text-center text-slate-400 text-xs font-bold py-4">لا توجد حسابات مطابقة</p>`;
+    };
+
+    function updateCmPayPermission() {
+      const allowed = session?.role === "admin" || (session?.role === "worker" && !!session.canPay && !session.suspended);
+      document.getElementById("cmTypePayment").classList.toggle("hidden", !allowed);
+      if (!allowed && cmTxType === "payment") setCmTxType("credit");
+    }
+    window.setCmTxType = (type) => {
+      if (type === "payment" && !(session?.role === "admin" || (session?.role === "worker" && !!session.canPay && !session.suspended))) type = "credit";
+      cmTxType = type;
+      const isPay = type === "payment";
+      const box = document.getElementById("cmAddBox"), btnCredit = document.getElementById("cmTypeCredit"), btnPay = document.getElementById("cmTypePayment"), saveBtn = document.getElementById("cmSaveBtn"), hint = document.getElementById("cmHelperHint");
+      if (isPay) {
+        box.className = "p-4 rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-700 space-y-3 transition-colors duration-200";
+        btnCredit.className = "py-2.5 rounded-xl text-blue-900 dark:text-blue-200 font-black text-xs transition";
+        btnPay.className = "py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-sm transition";
+        saveBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl text-sm shadow-md active:scale-95 transition";
+        saveBtn.textContent = "تأكيد تسجيل السداد"; hint.textContent = "أدخل المبلغ المدفوع فقط لتقليل المتبقي على العميل.";
+      } else {
+        box.className = "p-4 rounded-3xl bg-blue-50/80 dark:bg-slate-800/80 border-2 border-blue-200 dark:border-slate-700 space-y-3 transition-colors duration-200";
+        btnCredit.className = "py-2.5 rounded-xl bg-blue-700 text-white font-black text-xs shadow-sm transition";
+        btnPay.className = "py-2.5 rounded-xl text-emerald-700 dark:text-emerald-300 font-black text-xs transition";
+        saveBtn.className = "w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3.5 rounded-2xl text-sm shadow-md active:scale-95 transition";
+        saveBtn.textContent = "حفظ الآجل"; hint.textContent = "اكتب الأصناف والمبلغ لإضافة مشتريات جديدة على حساب العميل.";
+      }
+      document.getElementById("cmItemsInput").classList.toggle("hidden", isPay);
+    };
+
+    window.addTxFromCustomerModal = async () => {
+      if (!currentModalCustomerId || session?.role === "customer" || (session?.role === "worker" && session.suspended)) return;
+      const isPayment = cmTxType === "payment";
+      if (isPayment && !(session?.role === "admin" || (session?.role === "worker" && !!session.canPay))) return;
+      const m = members.find(x => x.id === currentModalCustomerId); if (!m) return;
+      const rawAmount = Math.abs(Number(document.getElementById("cmAmountInput").value)); if (!rawAmount) return showToast("⚠️ أدخل المبلغ أولاً");
+      const items = isPayment ? "تسديد دفعة" : (document.getElementById("cmItemsInput").value.trim() || "آجل");
+      const now = Date.now();
+      const currentMember = members.find(x => x.id === session.memberId);
+      await ensureAuth();
+      await addDoc(collection(db, "transactions"), {
+        shopId: session.shopId, customerId: m.id, customerName: m.name, items, amount: isPayment ? -rawAmount : rawAmount, type: cmTxType,
+        shelfKey: shelfKey(), addedById: session.memberId || "", addedBy: session.name, addedByRole: session.role, addedByAvatar: currentMember?.avatar || session.avatar || "",
+        updatedBy: session.name, updatedAt: now, createdAt: now
+      });
+      document.getElementById("cmItemsInput").value = ""; document.getElementById("cmAmountInput").value = ""; setCmTxType("credit");
+      playCashSound(isPayment);
+      showToast(isPayment ? "✓ تم تسجيل السداد" : "✓ تم إضافة الآجل");
+    };
+
+    function listenTransactions() {
+      if (txUnsub) txUnsub();
+      const base = collection(db, "transactions");
+      const q = session.role === "customer"
+        ? query(base, where("shopId", "==", session.shopId), where("customerId", "==", session.customerId))
+        : query(base, where("shopId", "==", session.shopId));
+      txUnsub = onSnapshot(q, (snap) => {
+        const serverIds = new Set(snap.docs.map(d => d.id));
+        for (const id of Array.from(deletingTxIds)) {
+          if (!serverIds.has(id)) deletingTxIds.delete(id);
+        }
+        allTx = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(t => !deletingTxIds.has(t.id))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderTransactions();
+        if (session.role !== "customer") renderCustomersList();
+        if (currentModalCustomerId && !document.getElementById("customerModal").classList.contains("hidden")) openCustomerModal(currentModalCustomerId);
+      });
+    }
+
+    function listenTrash() {
+      if (!canWorkerTrash()) return;
+      if (trashUnsub) trashUnsub();
+      trashUnsub = onSnapshot(query(collection(db, "deleted_transactions"), where("shopId", "==", session.shopId)), (snap) => {
+        const serverIds = new Set(snap.docs.map(d => d.id));
+        for (const id of Array.from(restoringIds)) {
+          if (!serverIds.has(id)) restoringIds.delete(id);
+        }
+        deletedTx = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(d => !restoringIds.has(d.id))
+          .sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+        renderTrash();
+      }, (err) => console.warn("Trash listen error:", err));
+    }
+
+    window.requestDeleteTrash = (delId) => { if (session?.role === "admin") { pendingDeleteTrashId = pendingDeleteTrashId === delId ? null : delId; renderTrash(); } };
+    window.permanentDeleteTrash = async (delId) => {
+      if (session?.role !== "admin" || restoringIds.has(delId)) return;
+      const card = document.getElementById(`trashCard_${delId}`); if (card) card.classList.add("row-deleting");
+      try { await ensureAuth(); await deleteDoc(doc(db, "deleted_transactions", delId)); pendingDeleteTrashId = null; showToast("✓ تم الحذف النهائي من السلة"); }
+      catch (e) { if (card) card.classList.remove("row-deleting"); showToast(`⚠️ تعذر الحذف النهائي (${e?.code || "Firestore"})`); }
+    };
+
+    window.renderTrash = () => {
+      if (!canWorkerTrash()) return;
+      const listEl = document.getElementById("trashList");
+      if (!listEl) return;
+      listEl.innerHTML = deletedTx.length ? deletedTx.map(d => {
+        const confirming = pendingDeleteTrashId === d.id;
+        return `
+          <div id="trashCard_${d.id}" class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-slate-800 border border-amber-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-black text-sm">${d.items || "عملية"} • <span class="text-blue-700 dark:text-sky-300">${d.customerName || ""}</span> (${d.amount || 0} ج.م)</p>
+                <p class="text-[11px] text-slate-500 font-bold">حذفها: ${d.deletedBy || ""} • ${formatTime(d.deletedAt)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button ${restoringIds.has(d.id) ? "disabled" : ""} onclick="restoreTx('${d.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs disabled:opacity-50">استرجاع</button>
+                ${session?.role === "admin" ? `<button onclick="requestDeleteTrash('${d.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs">🗑️ حذف نهائي</button>` : ""}
+              </div>
+            </div>
+            ${(session?.role === "admin" && confirming) ? `<div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2"><span class="text-xs font-black text-rose-700 dark:text-rose-200">حذف نهائي لا يمكن التراجع عنه؟</span><div class="flex gap-1.5"><button onclick="permanentDeleteTrash('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">تأكيد</button><button onclick="requestDeleteTrash('${d.id}')" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">إلغاء</button></div></div>` : ""}
+          </div>`;
+      }).join("") : `<p class="text-center text-slate-400 text-xs font-bold py-4">السلة فارغة</p>`;
+    };
+
+    window.restoreTx = async (delId) => {
+      if (!canWorkerTrash() || restoringIds.has(delId)) return;
+      const d = deletedTx.find(x => x.id === delId); if (!d) return;
+      restoringIds.add(delId);
+      deletedTx = deletedTx.filter(x => x.id !== delId);
+      renderTrash();
+      try {
+        await ensureAuth();
+        const targetTxId = d.originalId || delId;
+        const { id, originalId, deletedBy, deletedByRole, deletedAt, ...clean } = d;
+        const restoredItem = { ...clean, id: targetTxId, shopId: session.shopId, restoredBy: session.name, restoredAt: Date.now() };
+        const txRef = doc(db, "transactions", targetTxId);
+        const delRef = doc(db, "deleted_transactions", delId);
+        await runTransaction(db, async (tx) => {
+          const delSnap = await tx.get(delRef);
+          if (!delSnap.exists()) return;
+          tx.set(txRef, restoredItem, { merge: true });
+          tx.delete(delRef);
+        });
+        if (!allTx.some(x => x.id === targetTxId)) {
+          allTx = [restoredItem, ...allTx].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        renderTransactions();
+        if (session.role !== "customer") renderCustomersList();
+        showToast("✓ تم استرجاع العملية");
+      } catch (e) {
+        restoringIds.delete(delId);
+        listenTrash();
+        showToast(`⚠️ تعذر الاسترجاع (${e?.code || "Firestore"})`);
+      }
+    };
+
+    function getTxDateKey(ts) {
+      const d = new Date(ts || 0);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    window.renderTransactions = () => {
+      const list = document.getElementById("txList"); list.innerHTML = "";
+      const qText = (document.getElementById("txSearchInput")?.value || "").trim().toLowerCase();
+      let total = 0, credits = 0, payments = 0;
+      let summaryCredit = 0, summaryPayment = 0, summaryCount = 0;
+
+      const todayKey = getTxDateKey(Date.now());
+      const activeDateKey = (session?.role !== "customer" && selectedDateFilter) ? selectedDateFilter : todayKey;
+
+      allTx.forEach(t => {
+        const amt = Number(t.amount || 0);
+        total += amt;
+        if (amt >= 0) credits += amt; else payments += Math.abs(amt);
+        const txDateKey = getTxDateKey(t.createdAt);
+        const matchesSummary = activeDateKey.length === 7
+          ? txDateKey.startsWith(activeDateKey)
+          : txDateKey === activeDateKey;
+        if (matchesSummary) {
+          summaryCount++;
+          if (amt >= 0) summaryCredit += amt; else summaryPayment += Math.abs(amt);
+        }
+      });
+
+      const todayCard = document.getElementById("todaySummaryCard");
+      if (todayCard) {
+        todayCard.classList.toggle("hidden", session?.role === "customer");
+        const isFiltered = Boolean(selectedDateFilter && session?.role !== "customer");
+        const isMonthFilter = isFiltered && selectedDateFilter.length === 7;
+        document.getElementById("todayCreditLabel").textContent = isMonthFilter ? "آجل الشهر المحدد" : (isFiltered ? "آجل اليوم المحدد" : "آجل النهاردة");
+        document.getElementById("todayPaymentLabel").textContent = isMonthFilter ? "تحصيل الشهر المحدد" : (isFiltered ? "تحصيل اليوم المحدد" : "تحصيل النهاردة");
+        document.getElementById("todayCountLabel").textContent = isMonthFilter ? "عمليات الشهر المحدد" : (isFiltered ? "عمليات اليوم المحدد" : "عمليات اليوم");
+        document.getElementById("todayCreditSum").textContent = `${summaryCredit} ج.م`;
+        document.getElementById("todayPaymentSum").textContent = `${summaryPayment} ج.م`;
+        document.getElementById("todayCountSum").textContent = summaryCount;
+      }
+
+      const headingEl = document.getElementById("txListHeading");
+      if (headingEl) {
+        if (selectedDateFilter && session?.role !== "customer") {
+          if (selectedDateFilter.length === 7) {
+            const prettyMonth = new Date(`${selectedDateFilter}-01T00:00:00`).toLocaleDateString("ar-EG", { month: "long", year: "numeric" });
+            headingEl.textContent = `📋 عمليات شهر ${prettyMonth}`;
+          } else {
+            const prettyDay = new Date(`${selectedDateFilter}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            headingEl.textContent = `📋 عمليات ${prettyDay}`;
+          }
+        } else {
+          headingEl.textContent = "📋 سجل العمليات (الأحدث أولاً)";
+        }
+      }
+
+      renderQuickDaysBar();
+      let filteredTx = allTx;
+      if (selectedDateFilter && session?.role !== "customer") {
+        if (selectedDateFilter.length === 7) {
+          filteredTx = filteredTx.filter(t => getTxDateKey(t.createdAt).startsWith(selectedDateFilter));
+        } else {
+          filteredTx = filteredTx.filter(t => getTxDateKey(t.createdAt) === selectedDateFilter);
+        }
+      }
+      if (qText) {
+        filteredTx = filteredTx.filter(t => (t.items || "").toLowerCase().includes(qText) || (t.customerName || "").toLowerCase().includes(qText) || (t.addedBy || "").toLowerCase().includes(qText));
+      }
+
+      filteredTx.forEach(t => {
+        const amt = Number(t.amount || 0);
+        list.innerHTML += `
+          <div onclick="openTxModal('${t.id}')" class="cursor-pointer bg-blue-50/80 dark:bg-slate-800 hover:bg-blue-100/80 dark:hover:bg-slate-700/80 border border-blue-100 dark:border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-3 transition pop-in">
+            <div class="min-w-0">
+              <p class="font-black text-blue-950 dark:text-white text-sm truncate">${t.items}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-1">📅 ${formatDateOnly(t.createdAt)} • ⏰ ${formatTimeOnly(t.createdAt)}</p>
+            </div>
+            <div class="text-left shrink-0 space-y-1">
+              <p class="font-black text-base ${amt < 0 ? "text-emerald-600" : "text-blue-900 dark:text-sky-300"}">${amt < 0 ? "" : "+"}${amt} ج.م</p>
+              ${session.role !== "customer" ? `<span class="inline-block text-[10px] bg-blue-200/70 dark:bg-blue-900 text-blue-900 dark:text-blue-100 px-2 py-0.5 rounded-full font-bold">${t.customerName}</span>` : ""}
+            </div>
+          </div>`;
+      });
+      document.getElementById("totalSum").textContent = total;
+      if (session.role === "customer") { document.getElementById("custCreditsSum").textContent = credits; document.getElementById("custPaymentsSum").textContent = payments; }
+      if (!filteredTx.length) {
+        const emptyMsg = selectedDateFilter
+          ? (selectedDateFilter.length === 7 ? "لا توجد عمليات مسجلة في هذا الشهر" : "لا توجد عمليات مسجلة في هذا اليوم")
+          : (qText ? "لا توجد نتائج مطابقة للبحث" : "لا توجد عمليات مسجلة");
+        list.innerHTML = `<p class="text-center text-slate-400 text-xs font-bold py-4">${emptyMsg}</p>`;
+      }
+    };
+
+    window.openTxModal = (id) => {
+      currentModalTxId = id;
+      const t = allTx.find(x => x.id === id); if (!t) return;
+      const amt = Number(t.amount || 0);
+      const memberMatch = t.addedById ? members.find(m => m.id === t.addedById) : members.find(m => m.name === t.addedBy);
+      const avatar = memberMatch?.avatar || t.addedByAvatar || "";
+      document.getElementById("txModalBody").innerHTML = `
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">الصنف / البيان</span><strong>${t.items}</strong></div>
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">العميل</span><strong>${t.customerName}</strong></div>
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">المبلغ</span><strong class="${amt < 0 ? "text-emerald-600" : "text-blue-800 dark:text-sky-300"}">${amt < 0 ? "" : "+"}${amt} ج.م</strong></div>
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">المضيف</span><span class="flex items-center gap-2 font-black">${avatarBadge(t.addedBy, avatar, t.addedByRole || "worker")}<span>${t.addedBy}</span></span></div>
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">التاريخ</span><strong>${formatDateOnly(t.createdAt)}</strong></div>
+        <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex justify-between items-center"><span class="text-slate-500 font-bold">وقت الإضافة</span><strong>${formatTimeOnly(t.createdAt)}</strong></div>
+        ${t.updatedAt && t.updatedAt !== t.createdAt ? `<div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 flex justify-between items-center"><span class="text-amber-700 font-bold">آخر تعديل</span><strong>${t.updatedBy || ""} • ${formatTime(t.updatedAt)}</strong></div>` : ""}
+      `;
+      const canEdit = session.role === "admin" || (session.role === "worker" && !session.suspended);
+      const canDel = session.role === "admin" || (session.role === "worker" && !!session.canDelete && !session.suspended);
+      if (!canDel) document.getElementById("txDeleteConfirmBox").classList.add("hidden");
+      document.getElementById("txDeleteConfirmText").textContent = canWorkerTrash() ? "نقل هذه العملية إلى سلة المحذوفات؟" : "حذف هذه العملية نهائياً؟";
+      document.getElementById("txModalActions").innerHTML = `
+        ${canEdit ? `<button onclick="openEditTxModal('${t.id}')" class="flex-1 bg-blue-700 text-white font-black py-3 rounded-xl text-xs">تعديل</button>` : ""}
+        ${canDel ? `<button onclick="toggleDeleteConfirm(true)" class="flex-1 bg-rose-600 text-white font-black py-3 rounded-xl text-xs">حذف</button>` : ""}
+      `;
+      document.getElementById("txModal").classList.remove("hidden");
+    };
+    window.closeTxModal = () => { currentModalTxId = null; document.getElementById("txModal").classList.add("hidden"); };
+    window.toggleDeleteConfirm = (show) => {
+      const canDel = session?.role === "admin" || (session?.role === "worker" && !!session.canDelete && !session.suspended);
+      document.getElementById("txDeleteConfirmBox").classList.toggle("hidden", !(show && canDel));
+    };
+
+    window.openEditTxModal = (id) => {
+      const t = allTx.find(x => x.id === id); if (!t) return;
+      document.getElementById("editTxItems").value = t.items || ""; document.getElementById("editTxAmount").value = t.amount || 0;
+      document.getElementById("editTxModal").classList.remove("hidden");
+    };
+    window.closeEditTxModal = () => document.getElementById("editTxModal").classList.add("hidden");
+    window.saveEditedTx = async () => {
+      if (!currentModalTxId) return;
+      const items = document.getElementById("editTxItems").value.trim(), amount = Number(document.getElementById("editTxAmount").value);
+      if (!items || isNaN(amount)) return;
+      await updateDoc(doc(db, "transactions", currentModalTxId), { items, amount, updatedBy: session.name, updatedAt: Date.now() });
+      closeEditTxModal(); closeTxModal(); showToast("✓ تم تعديل العملية");
+    };
+
+    window.confirmDeleteTx = async () => {
+      if (!currentModalTxId || deletingTxIds.has(currentModalTxId)) return;
+      const canDel = session?.role === "admin" || (session?.role === "worker" && !!session.canDelete && !session.suspended);
+      if (!canDel) { toggleDeleteConfirm(false); return; }
+      const btn = document.getElementById("confirmDeleteTxBtn");
+      const t = allTx.find(x => x.id === currentModalTxId); if (!t) return;
+      deletingTxIds.add(t.id);
+      btn.disabled = true;
+      try {
+        await ensureAuth();
+        const moveToTrash = canWorkerTrash();
+        const txRef = doc(db, "transactions", t.id);
+        const delRef = doc(db, "deleted_transactions", t.id);
+        const deletedItem = { ...t, shopId: session.shopId, originalId: t.id, deletedBy: session.name, deletedByRole: session.role, deletedAt: Date.now() };
+        if (moveToTrash) {
+          const { id, ...cleanTx } = t;
+          await runTransaction(db, async (tx) => {
+            const txSnap = await tx.get(txRef);
+            if (!txSnap.exists()) return;
+            tx.set(delRef, { ...cleanTx, shopId: session.shopId, originalId: id, deletedBy: session.name, deletedByRole: session.role, deletedAt: deletedItem.deletedAt }, { merge: true });
+            tx.delete(txRef);
+          });
+          if (!deletedTx.some(x => x.id === t.id)) {
+            deletedTx = [deletedItem, ...deletedTx].sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+          }
+          renderTrash();
+        } else {
+          await deleteDoc(txRef);
+        }
+        allTx = allTx.filter(x => x.id !== t.id);
+        renderTransactions();
+        if (session.role !== "customer") renderCustomersList();
+        if (currentModalCustomerId && !document.getElementById("customerModal").classList.contains("hidden")) openCustomerModal(currentModalCustomerId);
+        closeTxModal();
+        showToast(moveToTrash ? "✓ تم النقل إلى سلة المحذوفات" : "✓ تم حذف العملية");
+      } catch (e) {
+        deletingTxIds.delete(t.id);
+        showToast(`⚠️ تعذر الحذف (${e?.code || "Firestore"})`);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.openCustomerModal = (memberId) => {
+      currentModalCustomerId = memberId;
+      const m = members.find(x => x.id === memberId); if (!m) return;
+      const list = allTx.filter(t => t.customerId === memberId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const credits = list.filter(t => Number(t.amount) >= 0).reduce((s, t) => s + Number(t.amount), 0);
+      const payments = list.filter(t => Number(t.amount) < 0).reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+      document.getElementById("custModalAvatar").innerHTML = avatarBadge(m.name, m.avatar, m.role);
+      document.getElementById("custModalTitle").textContent = m.name;
+      document.getElementById("custModalPhone").textContent = m.phone || "لا يوجد رقم تليفون";
+      document.getElementById("cmCredits").textContent = `${credits} ج.م`;
+      document.getElementById("cmPayments").textContent = `${payments} ج.م`;
+      document.getElementById("cmRemaining").textContent = `${credits - payments} ج.م`;
+      updateCmPayPermission();
+      document.getElementById("custModalTxList").innerHTML = list.length ? list.map(t => `<div onclick="openTxModal('${t.id}')" class="cursor-pointer p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 flex items-center justify-between"><div><p class="font-black text-xs">${t.items}</p><p class="text-[10px] text-slate-500 font-bold">${formatTime(t.createdAt)}</p></div><span class="font-black text-xs ${Number(t.amount) < 0 ? "text-emerald-600" : "text-blue-800 dark:text-sky-300"}">${Number(t.amount) < 0 ? "" : "+"}${t.amount} ج.م</span></div>`).join("") : `<p class="text-center text-slate-400 text-xs font-bold py-4">لا توجد عمليات</p>`;
+      document.getElementById("customerModal").classList.remove("hidden");
+    };
+    window.closeCustomerModal = () => { currentModalCustomerId = null; document.getElementById("customerModal").classList.add("hidden"); };
+
+    window.lockApp = () => {
+      if (session?.memberId) sessionStorage.removeItem(bioVerifiedKey(session.memberId));
+      location.reload();
+    };
+    bootstrap();
+  </script>
+</body>
+</html>
